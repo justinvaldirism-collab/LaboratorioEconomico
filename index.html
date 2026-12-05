@@ -85,6 +85,34 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:b
 </div></section>
 
 <style>
+.motor{border-top:1px solid var(--rule)}
+.prio{list-style:none;margin:18px 0 0;padding:0;counter-reset:p}
+.prio li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule);counter-increment:p}
+.prio li::before{content:counter(p);font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;line-height:1.1;color:var(--mut)}
+.prio li.alta::before{color:var(--warn)}.prio li.ok::before{content:"✓";color:var(--teal)}
+.prio b{display:block;font-weight:600}.prio span{grid-column:2;font-size:14px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:22px}
+.card{border-top:3px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid}
+.pill.fav{color:var(--teal);border-color:var(--teal)}.pill.neu{color:var(--mut);border-color:var(--mut)}.pill.pre{color:var(--warn);border-color:var(--warn)}.pill.sd{color:var(--mut);border-color:var(--rule)}
+.card p{margin:0;font-size:15px}
+.card dl{margin:0;font-size:13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}
+.card dt{color:var(--mut)}.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .k{font-size:13px;color:var(--mut)}.card .k b{color:var(--ink);font-weight:600}
+.aviso{font-size:13px;color:var(--mut);margin:20px 0 0;max-width:80ch}
+</style>
+<section class="band motor" id="motor"><div class="wrap">
+  <h2 id="tit-motor">Lo que dice el motor</h2>
+  <p class="mut" style="margin:6px 0 0;max-width:70ch">Primero tu situación personal; después, cómo está cada mercado según reglas fijas y datos oficiales.</p>
+  <h3 style="font-size:17px;margin:24px 0 0">Tus prioridades</h3>
+  <ol class="prio" id="prio"></ol>
+  <h3 style="font-size:17px;margin:32px 0 0">Señales del mercado</h3>
+  <div class="cards" id="senales"></div>
+  <p class="aviso" id="aviso-motor">Las señales salen de reglas transparentes, no de predicciones: describen la situación de hoy y sus riesgos. Nadie puede prever el mercado con certeza. Esto no es asesoría financiera.</p>
+</div></section>
+
+<style>
 .alt{background:var(--tint)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px;margin-top:22px}
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
@@ -426,12 +454,77 @@ function refresh(){
   const malos=st.activos.filter(a=>c.cop(a)>0&&c.real(a)<0);
   const al=$('#alerta');al.hidden=!malos.length;al.textContent=malos.length?(malos.length===1?'«'+(malos[0].nombre||'Un activo')+'» pierde valor real: rinde menos que la inflación.':malos.length+' activos pierden valor real: rinden menos que la inflación.'):'';
   $('#t-yr').innerHTML=c.rows.map(x=>`<tr><td>${x.anio}</td><td>${esc(money(x.ap))}</td><td>${esc(money(x.acum))}</td><td>${esc(money(x.p))}</td><td>${esc(money(x.b))}</td><td>${esc(money(x.o))}</td><td>${esc(money(x.rend))}</td></tr>`).join('');
-  hist();verdicto();
+  hist();verdicto();renderMotor(c);
   $('#demo').hidden=!st.ejemplo;
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h===st.horizonte)));
   $('#json').value=JSON.stringify(st,null,1);
 }
 
+
+function motorPersonal(c){
+  const P=[],g=st.s.gasto,safe=(mkt&&mkt.cdt360&&okRate(mkt.cdt360.tasa))?mkt.cdt360.tasa:st.comp.tasa.cdt;
+  if(st.ejemplo)P.push({n:'info',t:'Estás viendo datos de ejemplo',d:'Estas prioridades se recalculan cuando pongas tus cifras reales.'});
+  const caras=st.deudas.filter(d=>d.saldo>0&&d.tea>safe).sort((a,b)=>b.tea-a.tea);
+  for(const d of caras)P.push({n:'alta',t:`Paga primero «${d.nombre||'tu deuda'}»`,d:`Cuesta ${pct(d.tea)} E.A. Pagarla «rinde» más que el mejor CDT (${pct(safe)}) y sin ningún riesgo. Saldo: ${money(d.saldo)}.`});
+  const liq=st.activos.filter(a=>a.tipo==='Ahorro'||a.tipo==='Fondo').reduce((t,a)=>t+c.cop(a),0),m=g>0?liq/g:Infinity;
+  if(g>0&&m<3)P.push({n:'alta',t:'Completa tu fondo de emergencia',d:`Tienes ${m.toFixed(1).replace('.',',')} meses de gastos en dinero disponible (cuentas y fondos). Lo usual es tener de 3 a 6 meses: entre ${money(3*g)} y ${money(6*g)}. Complétalo antes de invertir a largo plazo.`});
+  else if(g>0&&m>12)P.push({n:'media',t:'Tienes más dinero disponible del necesario',d:`Equivale a ${Math.round(m)} meses de gastos. Lo que pase de 6 meses podría rendir más en un CDT o en una inversión de largo plazo.`});
+  else if(g>0)P.push({n:'ok',t:'Fondo de emergencia cubierto',d:`Tienes ${m.toFixed(1).replace('.',',')} meses de gastos en dinero disponible.`});
+  const neg=st.activos.filter(a=>c.cop(a)>0&&c.real(a)<0);
+  if(neg.length)P.push({n:'media',t:'Mueve el dinero que pierde contra la inflación',d:neg.map(a=>`«${a.nombre||a.tipo}» rinde ${pct(c.real(a))} real`).join('; ')+'. Una cuenta de alto rendimiento da la misma disponibilidad con rentabilidad real positiva.'});
+  if(c.act>0){
+    const g2={};for(const a of st.activos)g2[a.tipo]=(g2[a.tipo]||0)+c.cop(a);
+    const [tp,v]=Object.entries(g2).sort((a,b)=>b[1]-a[1])[0]||[];
+    if(v/c.act>.7&&st.activos.length>1)P.push({n:'media',t:`El ${pct(v/c.act,0)} de tu dinero está en ${tp}`,d:'Concentrar tanto en un solo tipo de activo aumenta el riesgo. Diversificar reduce el golpe si ese activo cae o pierde rentabilidad.'});
+    const usd=st.activos.filter(a=>a.moneda==='USD').reduce((t,a)=>t+c.cop(a),0)/c.act;
+    if(usd===0)P.push({n:'info',t:'Todo tu patrimonio está en pesos',d:'Una porción en dólares (por ejemplo, un ETF) te protege si el peso se devalúa. Es una decisión de largo plazo, no de corto.'});
+    else if(usd>.6)P.push({n:'media',t:`El ${pct(usd,0)} de tu patrimonio está en dólares`,d:'Si el peso se revalúa, tu patrimonio en pesos baja. Tus gastos son en pesos, así que mantener una base en pesos reduce ese riesgo.'});
+  }
+  const ta=st.s.aporte+g>0?st.s.aporte/(st.s.aporte+g):0;
+  if(ta<.1)P.push({n:'media',t:`Ahorras el ${pct(ta,0)} de lo que manejas al mes`,d:'Por debajo del 10%, la meta de independencia queda muy lejos. Subir el aporte es la palanca que más mueve tu proyección.'});
+  else if(ta>=.2)P.push({n:'ok',t:`Ahorras el ${pct(ta,0)} de lo que manejas al mes`,d:'Es una tasa de ahorro sólida. Mantenerla es lo que más acerca tu meta.'});
+  if(!caras.length&&st.deudas.some(d=>d.saldo>0))P.push({n:'ok',t:'Tus deudas cuestan menos que un CDT',d:'No hay urgencia de pagarlas antes de tiempo.'});
+  const o={alta:0,media:1,info:2,ok:3};return P.sort((a,b)=>o[a.n]-o[b.n]);
+}
+function motorMercado(){
+  const C=[],ipc=(mkt&&mkt.ipc&&okRate(mkt.ipc.anual))?mkt.ipc.anual:st.s.inflacion,cdt=st.comp.tasa.cdt,br=mkt&&mkt.banrep&&okRate(mkt.banrep.tasa)?mkt.banrep.tasa:null;
+  const rc=(1+cdt*.96)/(1+ipc)-1,rb=br!=null?(1+br)/(1+ipc)-1:null;
+  C.push({t:'Renta fija (CDT y cuentas)',p:rc>=.04?'fav':rc>=.01?'neu':'pre',
+    d:(rc>=.04?`Rentabilidad real alta: un CDT a 360 días deja ${pct(rc)} por encima de la inflación, después de la retención.`:rc>=.01?`Rentabilidad real moderada: ${pct(rc)} sobre la inflación.`:`La rentabilidad real es casi nula o negativa (${pct(rc)}).`)+(rb!=null&&rb>=.04?` La tasa real del Banco de la República (${pct(rb)}) es alta, así que hay espacio para bajadas. Si ocurren, las tasas de CDT caerán: asegurar plazos largos hoy protege tu rentabilidad.`:''),
+    datos:[['CDT 360 días',pct(cdt,2)],['Inflación anual',pct(ipc,2)],['Real después de retención',pct(rc,2)]].concat(br!=null?[['Tasa Banco de la República',pct(br,2)],['Su tasa real',pct(rb,2)]]:[]),
+    r:'Bajo. El riesgo principal es que la inflación suba más que la tasa pactada, o necesitar la plata antes del vencimiento.',
+    cam:`Pasaría a neutral si la rentabilidad real baja de 4%, por ejemplo con inflación sobre ${pct((1+cdt*.96)/1.04-1)}.`,
+    conf:'Alta: usa tasas e inflación actuales, no proyecciones.'});
+  const tr=mkt&&mkt.senales&&mkt.senales.trm;
+  if(tr&&okTrm(tr.actual)){const p=tr.dif200>.05?'pre':tr.dif200<-.05?'fav':'neu',vol=tr.vol30>.15?'alta':tr.vol30>.08?'moderada':'baja';
+    C.push({t:'Dólar (si vas a comprar)',p,
+      d:(p==='pre'?`El dólar está caro frente a su historia reciente: ${pct(tr.dif200)} sobre su promedio de 200 días.`:p==='fav'?`El dólar está barato frente a su historia reciente: ${pct(-tr.dif200)} por debajo de su promedio de 200 días.`:`El dólar está cerca de su promedio de 200 días (${tr.dif200>=0?'+':''}${pct(tr.dif200)}).`)+` Volatilidad ${vol}. Para no depender del momento exacto, compra en partes a lo largo de varios meses.`,
+      datos:[['TRM',money(tr.actual)],['Promedio 200 días',money(tr.prom200)],['Cambio 30 días',(tr.cambio30>=0?'+':'')+pct(tr.cambio30)],['Cambio 1 año',(tr.cambio1a>=0?'+':'')+pct(tr.cambio1a)],['Volatilidad anual (30 días)',pct(tr.vol30)]],
+      r:'Medio a alto: el peso puede moverse 5% a 10% en semanas.',
+      cam:'Cambia si la TRM se aleja más de 5% de su promedio de 200 días, hacia arriba o hacia abajo.',
+      conf:'Baja: el dólar a corto plazo es casi impredecible. La señal solo dice si está caro o barato frente a su propia historia.',f:tr.fecha});
+  }else C.push({t:'Dólar (si vas a comprar)',p:'sd',d:'Aún sin datos: el robot los calcula en su próxima ejecución diaria.',datos:[]});
+  const sp=mkt&&mkt.senales&&mkt.senales.sp500,H=Math.round(st.comp.anios)||1;
+  if(sp&&sp.actual>0){let p,d;
+    if(H<5){p='pre';d=`Tu horizonte en el comparador (${H} ${H===1?'año':'años'}) es corto para renta variable: en menos de 5 años una caída puede no alcanzar a recuperarse.`}
+    else if(sp.dif200<0){p='pre';d=`Tendencia bajista: está ${pct(-sp.dif200)} por debajo de su promedio de 200 días. Si inviertes, hazlo con aportes periódicos, no todo de una vez.`}
+    else if(sp.caida<=-.15){p='fav';d=`Precio con descuento (${pct(-sp.caida)} bajo su máximo) y tu horizonte es largo. A largo plazo, comprar en caídas ha funcionado históricamente, aunque puede seguir cayendo antes de recuperarse.`}
+    else{p='neu';d=`Tendencia alcista y cerca de máximos (${pct(-sp.caida)} bajo su máximo de 52 semanas). Bueno para aportes periódicos. Meter todo de una vez cerca de máximos aumenta el riesgo de entrar justo antes de una corrección.`}
+    C.push({t:'S&P 500',p,d,
+      datos:[['Cierre',sp.actual.toLocaleString('es-CO')],['Promedio 200 días',sp.prom200.toLocaleString('es-CO')+' ('+(sp.dif200>=0?'+':'')+pct(sp.dif200)+')'],['Bajo su máximo 52 semanas',pct(-sp.caida)],['Rentabilidad 1 año (USD)',(sp.cambio1a>=0?'+':'')+pct(sp.cambio1a)],['Volatilidad anual (30 días)',pct(sp.vol30)]],
+      r:'Alto: ha tenido caídas de 20% a 35% varias veces (2020, 2022). En pesos, se suma el riesgo cambiario.',
+      cam:p==='neu'?`Pasaría a precaución si cae bajo su promedio de 200 días (cerca de ${Math.round(sp.prom200).toLocaleString('es-CO')}).`:p==='pre'&&H>=5?'Volvería a neutral si recupera su promedio de 200 días.':'Cambia con tu horizonte y con la tendencia del índice.',
+      conf:'Media para 5 años o más; baja para el corto plazo. Aún no incluye la valoración (P/E): llegará con la lectura semanal.',f:sp.fecha});
+  }else C.push({t:'S&P 500',p:'sd',d:'Aún sin datos: el robot los calcula en su próxima ejecución diaria.',datos:[]});
+  return C;
+}
+const POST={fav:'Favorable',neu:'Neutral',pre:'Precaución',sd:'Sin datos'};
+function renderMotor(c){
+  const P=motorPersonal(c),top=P.find(x=>x.n==='alta')||P.find(x=>x.n==='media');
+  $('#tit-motor').textContent=top?'Tu prioridad hoy: '+top.t.charAt(0).toLowerCase()+top.t.slice(1):'Tus finanzas están en orden: el siguiente paso es invertir';
+  $('#prio').innerHTML=P.map(x=>`<li class="${x.n}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('');
+  $('#senales').innerHTML=motorMercado().map(k=>`<div class="card"><h3>${esc(k.t)} <span class="pill ${k.p}">${POST[k.p]}</span></h3><p>${esc(k.d)}</p>${k.datos.length?`<dl>${k.datos.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}${k.r?`<div class="k"><b>Riesgo:</b> ${esc(k.r)}</div><div class="k"><b>Qué cambiaría la señal:</b> ${esc(k.cam)}</div><div class="k"><b>Confianza:</b> ${esc(k.conf)}</div>`:''}${k.f?`<div class="k">Dato del ${esc(fechaTxt(k.f))}</div>`:''}</div>`).join('');
+}
 const fMes=new Intl.DateTimeFormat('es-CO',{month:'short',year:'numeric'});
 function hist(){
   const h=[...st.historial].sort((a,b)=>a.mes<b.mes?-1:1),mx=Math.max(1,...h.map(x=>Math.abs(x.pn)));

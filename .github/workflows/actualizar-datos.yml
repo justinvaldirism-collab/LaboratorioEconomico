@@ -23,6 +23,10 @@ jobs:
           node-version: '20'
       - name: Consultar la TRM oficial
         run: node scripts/actualizar-trm.mjs
+        continue-on-error: true
+      - name: Calcular señales del motor (TRM y S&P 500)
+        run: node scripts/senales.mjs
+        continue-on-error: true
       - name: Guardar si cambió
         run: |
           if git diff --quiet data/mercado.json; then
@@ -31,6 +35,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git add data/mercado.json
-            git commit -m "Datos: TRM $(node -p "require('./data/mercado.json').trm.valor")"
+            git commit -m "Datos: TRM $(node -p "require('./data/mercado.json').trm.valor") y señales del motor"
             git push
           fi
