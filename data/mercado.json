@@ -1,0 +1,10 @@
+{
+  "actualizado": "2026-12-05T10:18:00-05:00",
+  "trm": {"valor": 3523.12, "fecha": "2026-12-05", "hasta": "2026-12-07", "fuente": "Superintendencia Financiera (datos.gov.co)"},
+  "ipc": {"anual": 0.063, "mes": "2026-10", "fuente": "DANE"},
+  "banrep": {"tasa": 0.1225, "fecha": "2026-10-30", "fuente": "Banco de la República"},
+  "cdt360": {"tasa": 0.1304, "fecha": "2026-11-26", "fuente": "Superfinanciera: piso del rango de las mejores tasas a 360 días (13,04%–13,49%)"},
+  "altoRend": {"tasa": 0.11, "fecha": "2026-10-20", "fuente": "Pibank, cuenta de ahorros (Forbes Colombia)"},
+  "fic": {"tasa": 0.0875, "fecha": "2026-08-30", "fuente": "Fiducuenta Bancolombia, 365 días"},
+  "ahorroTrad": {"tasa": 0.0007, "fecha": "2026-09-29", "fuente": "Bancolombia (La República)"}
+}

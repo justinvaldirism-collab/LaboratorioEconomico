@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio financiero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a personal money tool, calm and exact
+   IDEA a central bank bulletin about one person's balance sheet
+   PICTURE the net-worth curve climbing to cross the goal line
+   COLOUR white, ink #14161a, deep teal #0b5d63, rule grey; night #0d1416
+   TYPE Libre Caslon Text for headline and big figures, Inter for the rest
+   LAYOUT title across; chart two-thirds + ruled column of figures; phone: title, chart, figures, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mut:light-dark(#596166,#93a1a3);--rule:light-dark(#d9dcde,#26332f);--teal:light-dark(#0b5d63,#4fb3b9);--tint:light-dark(#eef5f5,#122020);--warn:light-dark(#9a3b12,#f08a5d);--field:light-dark(#ffffff,#0f1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3vw,34px);text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-weight:600;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--teal) 10%,transparent)}
+button.solid{background:var(--teal);color:var(--bg)}
+button.solid:hover{background:color-mix(in srgb,var(--teal) 82%,var(--ink))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--teal);padding-bottom:12px}
+.kick{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:baseline;font-size:14px}
+.kick b{font-weight:600}
+h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:balance}
+.lede{max-width:64ch;margin:0}
+.demo{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--tint);border-radius:8px;padding:10px 14px;font-size:15px}
+.demo[hidden]{display:none}
+.demo span{flex:1 1 260px}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="kick"><span><b>Laboratorio financiero</b> · tu balance personal en pesos de hoy</span><span id="estado" class="mut">Cargando tus datos…</span></div>
+  <h1 id="titular">Calculando tu camino a la independencia financiera</h1>
+  <p class="lede mut" id="bajada">Escenario base.</p>
+  <div class="demo" id="demo"><span>Los datos que ves son <b>de ejemplo</b>. Cámbialos por los tuyos o empieza en blanco.</span><button class="solid" id="vaciar">Empezar con mis datos</button><button id="ocultar">Ya los ajusté</button></div>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.chartbox{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+.seg button{min-height:36px;padding:0 12px;border-color:var(--rule);color:var(--ink);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;min-height:360px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig text.k{fill:var(--ink);font-weight:600}
+.note{font-size:13px;margin:0}
+.figs{border-top:2px solid var(--ink);margin:0}
+.figs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.figs dt{font-size:14px;color:var(--mut)}
+.figs dd{margin:0;text-align:right;font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs .lead dd{font-size:clamp(26px,3vw,32px);color:var(--teal)}
+.figs small{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.meter{grid-column:1/-1;height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+</style>
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap hero">
+  <div class="chartbox">
+    <div class="seg" role="group" aria-label="Horizonte de la proyección"><span class="mut">Horizonte</span><button data-h="10">10 años</button><button data-h="20">20</button><button data-h="30">30</button><button data-h="40">40</button></div>
+    <div class="fig"><svg id="graf" role="img" aria-label="Patrimonio proyectado en tres escenarios frente a la meta"></svg></div>
+    <p class="note mut">Línea gruesa: escenario base. Finas: pesimista y optimista. Línea horizontal: tu meta.</p>
+  </div>
+  <dl class="figs" id="cifras"></dl>
+</div></section>
+
+<style>
+.alt{background:var(--tint)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px;margin-top:22px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl label span{font-weight:500;color:var(--teal);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl .row{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:10px;align-items:center;margin-top:4px}
+.ctl p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--teal);min-height:44px}
+.mkt{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:16px;align-items:center;font-size:14px}
+.mkt .ch{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.mkt .ch b{font-weight:600}
+.auto{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;margin-top:6px}
+.auto label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.auto input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--teal)}
+.tag{font-size:12px;font-weight:600;color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+</style>
+<section class="band alt" id="supuestos"><div class="wrap">
+  <h2>Tus supuestos mueven toda la página</h2>
+  <p class="mut" style="margin:6px 0 0">Ajusta un valor y la meta, el año y la gráfica se recalculan al instante.</p>
+  <div class="mkt" id="mkt"><span class="mut">Datos de mercado: cargando…</span></div>
+  <div class="auto" role="group" aria-label="Llenado automático"><span class="mut">Llenar solo con datos oficiales:</span>
+    <label><input type="checkbox" id="a-trm"> TRM</label>
+    <label><input type="checkbox" id="a-inflacion"> Inflación</label>
+    <label><input type="checkbox" id="a-tasas"> Tasas del comparador</label></div>
+  <div class="grid3" id="ctls"></div>
+</div></section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+.mix{margin-top:18px}
+.mix h3,.side h3{font-size:14px;font-weight:600;margin:0 0 6px}
+.mix div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:6px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+.mix div b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.alerta{margin-top:14px;font-size:14px;color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+.ed{min-width:760px}
+th{font-weight:600;text-align:left;color:var(--mut);font-size:13px;padding:6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th.r{text-align:right}
+td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td input,td select{min-height:40px;padding:6px 8px}
+td.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.x{width:48px}
+.del{border:0;color:var(--mut);min-height:40px;padding:0 12px}
+.neg{color:var(--warn)}
+.vacio td{color:var(--mut);padding:18px 6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.ed{min-width:0}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;border:0;padding:3px 0;text-align:left}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td.x{width:auto}.stack td.c{text-align:left}.stack .vacio td{display:block}}
+</style>
+<section class="band" id="patrimonio"><div class="wrap">
+  <h2 id="tit-pat">Lo que tienes y lo que debes</h2>
+  <div class="split">
+    <div class="side">
+      <dl class="figs" id="resumen"></dl>
+      <div class="mix" id="mezcla"></div>
+      <p class="alerta" id="alerta" hidden></p>
+    </div>
+    <div>
+      <h3 style="font-size:17px;margin:0 0 8px">Activos</h3>
+      <div class="scroll"><table class="ed stack"><thead><tr><th>Activo</th><th>Tipo</th><th>Moneda</th><th>Saldo</th><th>Rent. nominal %</th><th>Comisión %</th><th class="r">En pesos</th><th class="r">Real neta</th><th></th></tr></thead><tbody id="t-act"></tbody></table></div>
+      <div class="acts"><button id="add-act">Agregar activo</button></div>
+      <h3 style="font-size:17px;margin:30px 0 8px">Deudas</h3>
+      <div class="scroll"><table class="ed stack"><thead><tr><th>Deuda</th><th>Saldo</th><th>Cuota mensual</th><th>Tasa efectiva anual %</th><th class="r">Meses para pagarla</th><th></th></tr></thead><tbody id="t-deu"></tbody></table></div>
+      <div class="acts"><button id="add-deu">Agregar deuda</button></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.cmp-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 24px;margin-top:20px}
+.cmp-in label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.cmp-in small{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.verd{margin-top:26px;border-top:2px solid var(--ink)}
+.vr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em minmax(0,10em);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.vr.hd{font-size:13px;color:var(--mut);padding:8px 0}
+.vr b{font-weight:600}.vr small{display:block;color:var(--mut);font-size:13px}
+.vr .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dv{position:relative;height:16px}
+.dv::before{content:"";position:absolute;left:var(--z);top:-5px;bottom:-5px;border-left:1px solid var(--ink)}
+.dv i{position:absolute;top:0;height:100%;border-radius:3px;background:var(--teal)}
+.dv i.n{background:var(--warn)}
+.usos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px 28px;margin-top:28px}
+.usos div{border-top:2px solid var(--teal);padding-top:10px}
+.usos h4{margin:0 0 4px;font-size:15px}.usos p{margin:0;font-size:14px;color:var(--mut)}
+.fuentes{font-size:13px;color:var(--mut);padding-left:18px;columns:2 320px;column-gap:32px}
+.fuentes li{margin:0 0 6px;break-inside:avoid}.fuentes a{color:var(--teal)}
+@media(max-width:640px){.vr{grid-template-columns:minmax(0,1fr) 5em}.vr .dv{grid-column:1/-1}.vr .fin{grid-column:1/-1;text-align:left}.vr.hd{display:none}}
+</style>
+<section class="band alt" id="comparador"><div class="wrap">
+  <h2 id="tit-cmp">Dónde rinde más tu próximo peso</h2>
+  <p class="mut" id="sub-cmp" style="margin:8px 0 0;max-width:70ch"></p>
+  <div class="cmp-in">
+    <div><label for="c-monto">Monto a invertir</label><input id="c-monto" type="number" inputmode="decimal" step="50000" min="0"><small id="c-monto-v"></small></div>
+    <div><label for="c-anios">Horizonte (años)</label><input id="c-anios" type="number" inputmode="numeric" step="1" min="1" max="40"><small>Cuánto tiempo no tocarás la plata.</small></div>
+    <div><label for="c-deval">Devaluación anual del peso %</label><input id="c-deval" type="number" inputmode="decimal" step="0.5"><small>Supuesto. En noviembre de 2026 el peso perdió 8,6% en un mes.</small></div>
+    <div><label for="c-div">Dividendos del S&amp;P 500 %</label><input id="c-div" type="number" inputmode="decimal" step="0.1"><small>Aproximado. Estados Unidos retiene 30% en ETF que reparten.</small></div>
+  </div>
+  <p class="note mut" style="margin-top:12px">La inflación sale de tus supuestos (<span id="c-inf"></span>). Dato oficial más reciente: 6,30% anual en octubre de 2026.</p>
+  <div class="verd" id="verd"></div>
+  <h3 style="font-size:17px;margin:30px 0 8px">Tasas y supuestos por opción (puedes editarlas)</h3>
+  <div class="scroll"><table class="ed stack"><thead><tr><th>Opción</th><th>Tasa E.A. %</th><th>Impuesto %</th><th>Liquidez</th><th>Riesgo y protección</th><th>Dato de referencia</th></tr></thead><tbody id="t-cmp"></tbody></table></div>
+  <div class="usos">
+    <div><h4>Fondo de emergencia</h4><p>De 3 a 6 meses de gastos donde puedas sacarlos el mismo día: cuenta de alto rendimiento o fondo de liquidez.</p></div>
+    <div><h4>Plata que no tocarás en un año</h4><p>El CDT paga la tasa más alta sin riesgo de mercado, pero no puedes retirarla antes del vencimiento.</p></div>
+    <div><h4>Largo plazo, cinco años o más</h4><p>El ETF del S&amp;P 500 tiene el mayor rendimiento esperado, a cambio de caídas fuertes posibles y riesgo cambiario.</p></div>
+  </div>
+  <h3 style="font-size:15px;margin:30px 0 8px">Cómo se calcula</h3>
+  <p class="mut" style="font-size:14px;max-width:80ch;margin:0">Renta fija: tasa E.A. menos la retención en la fuente sobre los intereses (7% en cuentas y fondos, 4% en CDT), reinvertida cada año. Si declaras renta, el impuesto final puede ser menor, porque el componente inflacionario de los rendimientos no se grava (55,43% para el año gravable 2025). ETF: rentabilidad en dólares menos el costo del fondo, menos 30% de los dividendos, convertida a pesos con la devaluación supuesta. Al vender se descuenta el impuesto: 15% de ganancia ocasional si lo tuviste dos años o más; si es menos, se grava como renta ordinaria con tarifa de hasta 39%. Un ETF irlandés como CSPX acumula los dividendos y no sufre esa retención del 30%. El 4×1000 de los retiros no está incluido. Todo se expresa en pesos de hoy.</p>
+  <p class="mut" style="font-size:14px;max-width:80ch;margin:10px 0 0"><b>Ojo con el horizonte largo:</b> la comparación supone que la tasa de hoy se mantiene todos los años. Las tasas de CDT y cuentas están altas porque el Banco de la República tiene su tasa en 12,25%, y su Junta proyecta una inflación decreciente en 2027. Si bajan las tasas, al renovar ganarás menos, así que para más de dos años es mejor probar con tasas más bajas.</p>
+  <h3 style="font-size:15px;margin:24px 0 8px">Fuentes</h3>
+  <ul class="fuentes">
+    <li><a href="https://www.noticiasrcn.com/economia/tasas-de-interes-para-invertir-en-cdt-1086884">CDT: Superfinanciera, corte 26 nov. 2026 (Noticias RCN)</a></li>
+    <li><a href="https://forbes.co/2026/10/20/economia-y-finanzas/donde-poner-sus-ahorros-para-ganar-mas-intereses-estas-son-las-tasas-que-ofrecen-los-bancos-en-colombia/">Cuentas de alto rendimiento, oct. 2026 (Forbes Colombia)</a></li>
+    <li><a href="https://www.larepublica.co/finanzas/los-bancos-con-las-cuentas-de-ahorro-mas-rentables-4492245">Cuentas de ahorro tradicionales, sep. 2026 (La República)</a></li>
+    <li><a href="https://www.rankia.co/blog/fondos-inversion-colectiva-colombia/3143083-mejores-fondos-inversion-colectiva-2019">Fiducuenta 8,75% E.A. a 365 días, corte 30 ago. 2026 (Rankia)</a></li>
+    <li><a href="https://www.rankia.co/blog/fondos-inversion-colectiva-colombia/3716614-que-fondos-inversion-ofrece-bancolombia">Comisión de los FIC de Bancolombia (Rankia)</a></li>
+    <li><a href="https://finanzasplus.co/invertir/sp500">ETF del S&amp;P 500: costos, plataformas y retención de dividendos, 19 nov. 2026 (FinanzasPlus)</a></li>
+    <li><a href="https://www.gerencie.com/impuestos-acciones/tributacion-de-las-acciones-del-exterior-en-colombia">Impuestos de inversiones en el exterior (Gerencie)</a></li>
+    <li><a href="https://www.ey.com/es_co/insights/tax/tratamiento-tributario-etfs-irlandeses">ETF irlandeses en el Mercado Global Colombiano (EY)</a></li>
+    <li><a href="https://www.portafolio.co/mis-finanzas/ahorro/como-juegan-los-impuestos-a-la-hora-de-hacer-inversiones-en-cdt-fondos-o-renta-fija-498475">Retención del 4% en CDT (Portafolio)</a></li>
+    <li><a href="https://www.valoraanalitik.com/diferencias-retencion-fuente-cdt-cuenta-ahorros/">Retención del 7% en cuentas de ahorro (Valora Analitik)</a></li>
+    <li><a href="https://normograma.dian.gov.co/dian/compilacion/docs/decreto_0898_2026.htm">Componente inflacionario 2025: Decreto 0898 de 2026 (DIAN)</a></li>
+    <li><a href="https://www.elcolombiano.com/negocios/inflacion-colombia-octubre-2026-precio-papa-alimentos-ID43379155">Inflación 6,30% en oct. 2026, DANE (El Colombiano)</a></li>
+    <li><a href="https://www.banrep.gov.co/es/noticias/junta-directiva/junta-directiva-octubre-2026">Tasa del Banco de la República 12,25%, oct. 2026</a></li>
+    <li><a href="https://www.portafolio.co/economia/finanzas/dolar-se-disparo-en-noviembre-y-dejo-al-peso-colombiano-como-la-moneda-de-peor-desempeno-global-asi-cotiza-507459">Peso colombiano −8,6% en nov. 2026 (Portafolio)</a></li>
+  </ul>
+</div></section>
+
+<style>
+.hist div{display:grid;grid-template-columns:7em minmax(0,1fr) 9em 6em 48px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.hist .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){.hist div{grid-template-columns:5.5em minmax(0,1fr) 7.5em 40px}.hist .d{display:none}}
+</style>
+<section class="band" id="historial"><div class="wrap">
+  <h2>Tu patrimonio real, mes a mes</h2>
+  <p class="mut" style="margin:6px 0 0;max-width:64ch">Cada mes, actualiza tus saldos y registra el resultado. Así comparas lo que de verdad pasa con lo que proyectas.</p>
+  <div class="acts"><button class="solid" id="registrar">Registrar el patrimonio de este mes</button></div>
+  <div class="hist" id="hist" style="margin-top:16px"></div>
+</div></section>
+
+<style>
+details{border-top:2px solid var(--ink);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.yr{min-width:640px}
+.yr td,.yr th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+footer{font-size:13px}
+</style>
+<section class="band" id="datos"><div class="wrap">
+  <details><summary>Tabla año por año (escenario base y extremos)</summary>
+    <div class="scroll"><table class="yr"><thead><tr><th>Año</th><th>Aporte del año</th><th>Aportes acumulados</th><th>Pesimista</th><th>Base</th><th>Optimista</th><th>Rentabilidad del año</th></tr></thead><tbody id="t-yr"></tbody></table></div>
+  </details>
+  <details style="margin-top:18px"><summary>Copia de seguridad: exportar o importar tus datos</summary>
+    <p style="font-size:14px;margin:4px 0 8px"><b>Tus datos personales se guardan solo en este navegador.</b> Nunca se suben al repositorio. Para pasarlos a otro dispositivo, o para no perderlos si borras el historial, copia este texto y guárdalo aparte.</p>
+    <p class="mut" style="font-size:14px;margin:4px 0 8px">Copia este texto para guardarlo aparte, o pega uno anterior y pulsa Importar.</p>
+    <textarea id="json" aria-label="Datos en formato JSON"></textarea>
+    <div class="acts"><button id="copiar">Copiar</button><button id="importar">Importar</button><button id="ejemplo">Restaurar ejemplo</button><span id="msg" class="mut" style="align-self:center;font-size:14px"></span></div>
+  </details>
+  <footer class="mut" style="margin-top:28px">Herramienta de cálculo, no asesoría financiera. La proyección supone rentabilidades constantes; la realidad sube y baja.</footer>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fCOP=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+const fC=new Intl.NumberFormat('es-CO',{notation:'compact',maximumSignificantDigits:3});
+const money=v=>fCOP.format(Math.round(v||0));
+const mc=v=>'$'+fC.format(v);
+const pct=(v,d=1)=>(isFinite(v)?(v*100).toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d}):'—')+'%';
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const Y0=new Date().getFullYear();
+const TIPOS=['Ahorro','Fondo','Acciones','CDT','Bienes raíces','Cripto','Negocio','Otro'];
+const COMP0=()=>({monto:5000000,anios:5,deval:.02,div:.012,tasa:{ahorro:.0007,alto:.11,fic:.0875,cdt:.13,etf:.10},imp:{ahorro:.07,alto:.07,fic:.07,cdt:.04,etf:.15}});
+const EJEMPLO=()=>({v:1,ejemplo:true,horizonte:40,
+  s:{gasto:2000000,aporte:500000,crec:.05,nominal:.10,inflacion:.05,ajuste:.02,retiro:.04,trm:3500},
+  activos:[{id:'a1',nombre:'Cuenta de ahorros Bancolombia',tipo:'Ahorro',moneda:'COP',saldo:1500000,nominal:.005,comision:0},{id:'a2',nombre:'Fondo de inversión colectiva',tipo:'Fondo',moneda:'COP',saldo:3000000,nominal:.09,comision:.015},{id:'a3',nombre:'ETF S&P 500',tipo:'Acciones',moneda:'USD',saldo:500,nominal:.10,comision:.001},{id:'a4',nombre:'CDT',tipo:'CDT',moneda:'COP',saldo:1000000,nominal:.09,comision:0}],
+  deudas:[{id:'d1',nombre:'Tarjeta de crédito',saldo:300000,cuota:100000,tea:.25}],
+  historial:[],comp:COMP0(),auto:{trm:true,inflacion:true,tasas:true}});
+const OPC=[
+  {k:'ahorro',n:'Cuenta de ahorros tradicional',liq:'Inmediata',ries:'Muy bajo · Fogafín hasta $50 millones',ref:'Bancolombia 0,07% E.A. (sep. 2026)'},
+  {k:'alto',n:'Cuenta de alto rendimiento',liq:'Inmediata',ries:'Muy bajo · Fogafín hasta $50 millones',ref:'Pibank 11%, Lulo 9,5%, Nu 9,35% E.A. (oct. 2026)'},
+  {k:'fic',n:'Fondo de liquidez (FIC)',liq:'Casi inmediata',ries:'Bajo · sin Fogafín; la rentabilidad varía a diario',ref:'Fiducuenta 8,75% E.A. a 365 días (30 ago. 2026); fondos de liquidez entre 8% y 9,4% (oct. 2026)'},
+  {k:'cdt',n:'CDT a 360 días',liq:'Solo al vencimiento',ries:'Muy bajo · Fogafín hasta $50 millones',ref:'Mejores tasas 13,04%–13,49% E.A. (Superfinanciera, 26 nov. 2026)'},
+  {k:'etf',n:'ETF del S&P 500',liq:'2 a 3 días; el precio cambia a diario',ries:'Alto · caídas de 30% o más posibles, más riesgo cambiario',ref:'Costo anual 0,03% (VOO) a 0,07% (CSPX); histórico cercano a 10% anual en dólares'}];
+const CTLS=[
+  {k:'gasto',l:'Gasto mensual',t:'cop',min:0,max:20000000,step:50000,h:'Lo que gastas al mes hoy.'},
+  {k:'aporte',l:'Aporte mensual a inversión',t:'cop',min:0,max:10000000,step:50000,h:'Lo que puedes invertir cada mes.'},
+  {k:'crec',l:'Aumento anual real del aporte',t:'pct',min:0,max:20,step:.5,h:'Cuánto sube tu aporte cada año por encima de la inflación.'},
+  {k:'nominal',l:'Rentabilidad nominal esperada',t:'pct',min:0,max:25,step:.25,h:'Promedio anual de tu portafolio, antes de inflación.'},
+  {k:'inflacion',l:'Inflación esperada',t:'pct',min:0,max:20,step:.25,h:'En automático usa la última inflación anual del DANE. Si la cambias a mano, queda fija.'},
+  {k:'ajuste',l:'Ajuste de escenarios (±)',t:'pct',min:0,max:6,step:.25,h:'Distancia del pesimista y el optimista frente al base.'},
+  {k:'retiro',l:'Tasa de retiro segura',t:'pct',min:2,max:6,step:.1,h:'Regla clásica: 4% al año sin agotar el capital.'},
+  {k:'trm',l:'TRM (pesos por dólar)',t:'num',min:2000,max:6000,step:10,h:'En automático usa la TRM oficial del día. Si la cambias a mano, queda fija.'}];
+const MK={ahorro:'ahorroTrad',alto:'altoRend',fic:'fic',cdt:'cdt360'};
+let mkt=null;
+const okRate=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<.6;
+const okTrm=x=>typeof x==='number'&&isFinite(x)&&x>1000&&x<10000;
+function fechaTxt(s){const p=String(s||'').slice(0,10).split('-').map(Number);if(!p[0]||!p[1])return '';return new Intl.DateTimeFormat('es-CO',p[2]?{day:'numeric',month:'short',year:'numeric'}:{month:'long',year:'numeric'}).format(new Date(p[0],p[1]-1,p[2]||1))}
+function applyMkt(){
+  if(!mkt)return false;let ch=false;const set=(o,k,v)=>{if(o[k]!==v){o[k]=v;ch=true}};
+  if(st.auto.trm&&mkt.trm&&okTrm(mkt.trm.valor))set(st.s,'trm',mkt.trm.valor);
+  if(st.auto.inflacion&&mkt.ipc&&okRate(mkt.ipc.anual))set(st.s,'inflacion',mkt.ipc.anual);
+  if(st.auto.tasas)for(const k in MK){const x=mkt[MK[k]];if(x&&okRate(x.tasa))set(st.comp.tasa,k,x.tasa)}
+  return ch;
+}
+function renderMkt(){
+  const el=$('#mkt');
+  if(!mkt){el.innerHTML='<span class="mut">No se pudieron cargar los datos de mercado; se usan tus valores.</span>';return}
+  const ch=[];
+  if(mkt.trm&&okTrm(mkt.trm.valor))ch.push(`<span class="ch">TRM <b>${esc('$'+mkt.trm.valor.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2}))}</b> · ${esc(fechaTxt(mkt.trm.fecha))}</span>`);
+  if(mkt.ipc&&okRate(mkt.ipc.anual))ch.push(`<span class="ch">Inflación anual <b>${esc(pct(mkt.ipc.anual,2))}</b> · ${esc(fechaTxt(mkt.ipc.mes))}</span>`);
+  if(mkt.banrep&&okRate(mkt.banrep.tasa))ch.push(`<span class="ch">Tasa del Banco de la República <b>${esc(pct(mkt.banrep.tasa,2))}</b></span>`);
+  const a=new Date(mkt.actualizado);ch.push(`<span class="mut">Actualizado ${isNaN(a)?'':esc(a.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}))}</span>`);
+  el.innerHTML=ch.join('');
+}
+function syncAuto(){for(const k of ['trm','inflacion','tasas'])$('#a-'+k).checked=!!st.auto[k]}
+function refOf(o){const x=mkt&&MK[o.k]?mkt[MK[o.k]]:null;return st.auto.tasas&&x&&okRate(x.tasa)?`${pct(x.tasa,2)} E.A. · ${x.fuente||''}, ${fechaTxt(x.fecha)} (automático)`:o.ref}
+let st=EJEMPLO(),last=null;
+
+function norm(d){
+  const e=EJEMPLO(),o={v:1,ejemplo:!!d.ejemplo,horizonte:[10,20,30,40].includes(d.horizonte)?d.horizonte:40,s:{...e.s}};
+  for(const k in e.s){if(d.s&&typeof d.s[k]==='number'&&isFinite(d.s[k]))o.s[k]=d.s[k]}
+  const arr=x=>Array.isArray(x)?x.slice(0,200):[];
+  o.activos=arr(d.activos).map(a=>({id:String(a.id||uid()),nombre:String(a.nombre||''),tipo:TIPOS.includes(a.tipo)?a.tipo:'Otro',moneda:a.moneda==='USD'?'USD':'COP',saldo:num(a.saldo),nominal:num(a.nominal),comision:num(a.comision)}));
+  o.deudas=arr(d.deudas).map(a=>({id:String(a.id||uid()),nombre:String(a.nombre||''),saldo:num(a.saldo),cuota:num(a.cuota),tea:num(a.tea)}));
+  o.historial=arr(d.historial).filter(h=>/^\d{4}-\d{2}$/.test(h.mes)).map(h=>({mes:h.mes,pn:num(h.pn)}));
+  o.auto={trm:true,inflacion:true,tasas:true};
+  if(d.auto&&typeof d.auto==='object')for(const k in o.auto)if(typeof d.auto[k]==='boolean')o.auto[k]=d.auto[k];
+  o.comp=COMP0();
+  if(d.comp&&typeof d.comp==='object'){const c=d.comp;for(const k of ['monto','anios','deval','div'])if(typeof c[k]==='number'&&isFinite(c[k]))o.comp[k]=c[k];
+    for(const g of ['tasa','imp'])if(c[g])for(const k in o.comp[g])if(typeof c[g][k]==='number'&&isFinite(c[g][k]))o.comp[g][k]=c[g][k]}
+  return o}
+
+function comparar(){
+  const C=st.comp,H=Math.min(40,Math.max(1,Math.round(C.anios)||1)),M=Math.max(0,C.monto),inf=st.s.inflacion;
+  return {H,M,res:OPC.map(o=>{
+    let fin;
+    if(o.k==='etf'){let v=1;for(let y=0;y<H;y++)v=v*(1+C.tasa.etf-.0005)-v*C.div*.30;const cop=M*v*(1+C.deval)**H,g=cop-M;fin=cop-(g>0?g*C.imp.etf:0)}
+    else fin=M*(1+C.tasa[o.k]*(1-C.imp[o.k]))**H;
+    const neto=M>0?Math.max(fin,0)/M:1,anual=neto**(1/H)-1,real=(1+anual)/(1+inf)-1;
+    return {...o,fin,anual,real,finReal:fin/(1+inf)**H};
+  })};
+}
+function tablaCmp(){
+  const C=st.comp;
+  $('#t-cmp').innerHTML=OPC.map(o=>`<tr data-k="${o.k}"><td data-l="Opción"><b>${esc(o.n)}</b></td><td data-l="${o.k==='etf'?'Retorno esperado en USD %':'Tasa E.A. %'}"><input data-g="tasa" type="number" inputmode="decimal" step="0.05" value="${+(C.tasa[o.k]*100).toFixed(3)}" aria-label="Tasa de ${esc(o.n)}"></td><td data-l="${o.k==='etf'?'Impuesto a la ganancia %':'Retención %'}"><input data-g="imp" type="number" inputmode="decimal" step="0.5" value="${+(C.imp[o.k]*100).toFixed(2)}" aria-label="Impuesto de ${esc(o.n)}"></td><td data-l="Liquidez">${esc(o.liq)}</td><td data-l="Riesgo">${esc(o.ries)}</td><td data-l="Referencia" class="mut" style="font-size:13px">${esc(refOf(o))}</td></tr>`).join('');
+  $('#c-monto').value=C.monto;$('#c-anios').value=C.anios;$('#c-deval').value=+(C.deval*100).toFixed(2);$('#c-div').value=+(C.div*100).toFixed(2);
+}
+function verdicto(){
+  const {H,M,res}=comparar(),inf=st.s.inflacion;
+  $('#c-monto-v').textContent=money(M);$('#c-inf').textContent=pct(inf);
+  const ord=[...res].sort((a,b)=>b.real-a.real),best=ord[0],safe=ord.find(r=>r.k!=='etf'),aho=res.find(r=>r.k==='ahorro');
+  $('#tit-cmp').textContent=`A ${H} ${H===1?'año':'años'}, ${/^[A-Z]{2}/.test(best.n)?best.n:best.n.charAt(0).toLowerCase()+best.n.slice(1)} rinde más: ${pct(best.real)} real al año`;
+  let sub=best.k==='etf'?`Ese rendimiento es esperado, no garantizado, y viene con riesgo alto. Sin riesgo de mercado, lo mejor es ${/^[A-Z]{2}/.test(safe.n)?safe.n:safe.n.charAt(0).toLowerCase()+safe.n.slice(1)}: ${pct(safe.real)} real al año. `:'';
+  if(aho&&aho.real<0)sub+=`La cuenta de ahorros tradicional pierde ${pct(-aho.real)} de poder de compra cada año.`;
+  $('#sub-cmp').textContent=sub||'Rentabilidad real: después de impuestos y de inflación.';
+  const v=res.map(r=>r.real),mn=Math.min(0,...v),mx=Math.max(0,...v),sp=(mx-mn)||1,z=-mn/sp;
+  $('#verd').innerHTML=`<div class="vr hd"><span>Opción</span><span>Rentabilidad real anual</span><span class="c">Real/año</span><span class="c">Valor final, pesos de hoy</span></div>`+ord.map(r=>`<div class="vr"><div><b>${esc(r.n)}</b><small>${esc(r.liq)}</small></div><div class="dv" style="--z:${(z*100).toFixed(2)}%"><i class="${r.real<0?'n':''}" style="left:${((z+Math.min(0,r.real)/sp)*100).toFixed(2)}%;width:${(Math.abs(r.real)/sp*100).toFixed(2)}%"></i></div><div class="c${r.real<0?' neg':''}">${esc(pct(r.real))}</div><div class="c fin">${esc(money(r.finReal))}<small>de ${esc(money(M))} invertidos</small></div></div>`).join('');
+}
+
+function meses(d){const m=(1+d.tea)**(1/12)-1;if(!d.saldo)return 0;if(!d.cuota)return Infinity;if(m<=0)return d.saldo/d.cuota;if(d.cuota<=m*d.saldo)return Infinity;return -Math.log(1-m*d.saldo/d.cuota)/Math.log(1+m)}
+function calc(){
+  const s=st.s,r=(1+s.nominal)/(1+s.inflacion)-1;
+  const cop=a=>a.moneda==='USD'?a.saldo*s.trm:a.saldo;
+  const real=a=>(1+a.nominal-a.comision)/(1+s.inflacion)-1;
+  const act=st.activos.reduce((t,a)=>t+cop(a),0),deu=st.deudas.reduce((t,d)=>t+d.saldo,0),pn=act-deu;
+  const pond=act>0?st.activos.reduce((t,a)=>t+cop(a)*real(a),0)/act:0;
+  const meta=s.retiro>0?s.gasto*12/s.retiro:Infinity;
+  const rows=[{t:0,anio:Y0,ap:0,acum:0,p:pn,b:pn,o:pn,rend:0}];
+  for(let t=1;t<=40;t++){const q=rows[t-1],ap=s.aporte*12*(1+s.crec)**(t-1);rows.push({t,anio:Y0+t,ap,acum:q.acum+ap,p:q.p*(1+r-s.ajuste)+ap,b:q.b*(1+r)+ap,o:q.o*(1+r+s.ajuste)+ap,rend:q.b*r})}
+  const hitRow=pn>=meta?rows[0]:rows.find(x=>x.b>=meta);
+  const cruceRow=rows.find(x=>x.t>0&&x.rend>0&&x.rend>=x.ap);
+  return {r,act,deu,pn,pond,meta,rows,hit:hitRow?hitRow.t:null,cruce:cruceRow?cruceRow.anio:null,pasivo:Math.max(pn,0)*s.retiro/12,cop,real};
+}
+
+function setEstado(t){$('#estado').textContent=t}
+function top(c){
+  const H=$('#titular'),B=$('#bajada');
+  if(!isFinite(c.meta)){H.textContent='Define una tasa de retiro para calcular tu meta';B.textContent=''}
+  else if(c.hit===0){H.textContent='Ya alcanzaste tu meta de independencia financiera';B.textContent='Tu patrimonio neto ya cubre '+money(c.meta)+', la meta para tu nivel de gasto.'}
+  else if(c.hit!=null){H.textContent='A este ritmo, llegas a la independencia financiera en '+(Y0+c.hit);B.textContent='Meta de '+money(c.meta)+' en '+c.hit+' años, escenario base, en pesos de hoy.'}
+  else{H.textContent='A este ritmo, la meta queda a más de 40 años';B.textContent='Sube tu aporte o su crecimiento anual para acercarla. Meta: '+money(c.meta)+'.'}
+  const av=isFinite(c.meta)&&c.meta>0?Math.max(0,c.pn/c.meta):0;
+  $('#cifras').innerHTML=
+   `<div class="lead"><dt>Patrimonio neto</dt><dd>${esc(money(c.pn))}</dd></div>`+
+   `<div><dt>Meta de independencia</dt><dd>${esc(isFinite(c.meta)?money(c.meta):'—')}</dd><small>Gasto anual dividido por la tasa de retiro.</small></div>`+
+   `<div><dt>Avance hacia la meta</dt><dd>${esc(pct(av))}</dd><span class="meter"><i style="width:${Math.min(100,av*100).toFixed(2)}%"></i></span></div>`+
+   `<div><dt>Tu dinero trabaja más que tú desde</dt><dd>${esc(c.cruce??'más de 40 años')}</dd><small>Primer año en que la rentabilidad supera tu aporte anual.</small></div>`+
+   `<div><dt>Ingreso pasivo posible hoy</dt><dd>${esc(money(c.pasivo))}</dd><small>Al mes, con la tasa de retiro segura.</small></div>`+
+   `<div><dt>Rentabilidad real esperada</dt><dd>${esc(pct(c.r))}</dd><small>Tu portafolio actual rinde ${esc(pct(c.pond))} real neto.</small></div>`;
+}
+
+function nice(span){const p=10**Math.floor(Math.log10(span/4));return p*[1,2,2.5,5,10].find(m=>m*p*4>=span)}
+function draw(c){
+  const s=$('#graf'),W=s.clientWidth,H=s.clientHeight;if(!c||!W||!H)return;
+  const hz=st.horizonte,rows=c.rows.slice(0,hz+1),narrow=W<520;
+  const L=narrow?46:58,R=narrow?14:96,T=14,B=28;
+  const metaOk=isFinite(c.meta)&&c.meta>0;
+  let maxY=Math.max(1,...rows.map(x=>x.o),metaOk?c.meta*1.08:0),minY=Math.min(0,...rows.map(x=>x.p));
+  const step=nice(maxY-minY);maxY=Math.ceil(maxY/step)*step;minY=Math.floor(minY/step)*step;
+  const X=t=>L+(W-L-R)*t/hz,Yv=v=>T+(H-T-B)*(1-(v-minY)/(maxY-minY||1));
+  const line=k=>rows.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Yv(x[k]).toFixed(1)).join('');
+  let g='';
+  for(let v=minY;v<=maxY+1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${v===0?'var(--ink)':'var(--rule)'}" stroke-width="1"/><text x="${L-8}" y="${Yv(v)+4}" text-anchor="end">${esc(mc(v))}</text>`;
+  const ev=hz<=10?(narrow?2:1):hz<=20?(narrow?5:2):(narrow?10:5);
+  for(let t=0;t<=hz;t+=ev)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${Y0+t}</text>`;
+  const y0=Yv(Math.max(0,minY));
+  g+=`<path d="${line('b')}L${X(hz)} ${y0}L${X(0)} ${y0}Z" fill="color-mix(in srgb,var(--teal) 14%,transparent)"/>`;
+  g+=`<path d="${line('p')}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/><path d="${line('o')}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/>`;
+  g+=`<path d="${line('b')}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>`;
+  if(metaOk&&c.meta<=maxY){const ym=Yv(c.meta);g+=`<line x1="${L}" x2="${W-R}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="k" x="${L+8}" y="${ym-8}">Meta ${esc(mc(c.meta))}</text>`}
+  if(c.hit!=null&&c.hit>0&&c.hit<=hz){const x=X(c.hit),y=Yv(rows[c.hit].b),right=x<W-R-110;g+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y0}" stroke="var(--teal)" stroke-width="1" opacity=".5"/><circle cx="${x}" cy="${y}" r="6" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="${right?x+10:x-10}" y="${y+20}" text-anchor="${right?'start':'end'}">Meta en ${Y0+c.hit}</text>`}
+  const end=rows[hz];g+=`<circle cx="${X(hz)}" cy="${Yv(end.b)}" r="4" fill="var(--teal)"/>`;
+  if(!narrow){let labs=[['Optimista',end.o],['Base',end.b],['Pesimista',end.p]].map(([n,v])=>({n,v,y:Yv(v)}));for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<30)labs[i].y=labs[i-1].y+30;
+    for(const a of labs)g+=`<text x="${W-R+8}" y="${a.y-2}"${a.n==='Base'?' class="k"':''}>${esc(a.n)}</text><text x="${W-R+8}" y="${a.y+13}">${esc(mc(a.v))}</text>`}
+  s.innerHTML=g;
+}
+
+function tablaAct(){
+  const tb=$('#t-act');
+  tb.innerHTML=st.activos.length?st.activos.map(a=>`<tr data-id="${esc(a.id)}"><td data-l="Activo"><input data-f="nombre" value="${esc(a.nombre)}" aria-label="Nombre del activo" placeholder="Nombre"></td><td data-l="Tipo"><select data-f="tipo" aria-label="Tipo">${TIPOS.map(t=>`<option${t===a.tipo?' selected':''}>${esc(t)}</option>`).join('')}</select></td><td data-l="Moneda"><select data-f="moneda" aria-label="Moneda"><option${a.moneda==='COP'?' selected':''}>COP</option><option${a.moneda==='USD'?' selected':''}>USD</option></select></td><td data-l="Saldo"><input data-f="saldo" type="number" inputmode="decimal" step="any" value="${a.saldo}" aria-label="Saldo"></td><td data-l="Rent. nominal %"><input data-f="nominal" data-p="1" type="number" inputmode="decimal" step="0.1" value="${+(a.nominal*100).toFixed(3)}" aria-label="Rentabilidad nominal anual en porcentaje"></td><td data-l="Comisión %"><input data-f="comision" data-p="1" type="number" inputmode="decimal" step="0.1" value="${+(a.comision*100).toFixed(3)}" aria-label="Comisión anual en porcentaje"></td><td class="c" data-l="En pesos" data-k="cop"></td><td class="c" data-l="Real neta" data-k="real"></td><td class="x" data-l=""><button class="del" data-del aria-label="Eliminar activo">✕</button></td></tr>`).join(''):'<tr class="vacio"><td colspan="9">Aún no tienes activos. Agrega tu primera cuenta o inversión.</td></tr>';
+  const td=$('#t-deu');
+  td.innerHTML=st.deudas.length?st.deudas.map(d=>`<tr data-id="${esc(d.id)}"><td data-l="Deuda"><input data-f="nombre" value="${esc(d.nombre)}" aria-label="Nombre de la deuda" placeholder="Nombre"></td><td data-l="Saldo"><input data-f="saldo" type="number" inputmode="decimal" step="any" value="${d.saldo}" aria-label="Saldo"></td><td data-l="Cuota mensual"><input data-f="cuota" type="number" inputmode="decimal" step="any" value="${d.cuota}" aria-label="Cuota mensual"></td><td data-l="Tasa E.A. %"><input data-f="tea" data-p="1" type="number" inputmode="decimal" step="0.1" value="${+(d.tea*100).toFixed(3)}" aria-label="Tasa efectiva anual en porcentaje"></td><td class="c" data-l="Meses" data-k="meses"></td><td class="x" data-l=""><button class="del" data-del aria-label="Eliminar deuda">✕</button></td></tr>`).join(''):'<tr class="vacio"><td colspan="6">Sin deudas registradas.</td></tr>';
+}
+
+function refresh(){
+  const c=calc();last=c;top(c);draw(c);
+  document.querySelectorAll('#t-act tr[data-id]').forEach(tr=>{const a=st.activos.find(x=>x.id===tr.dataset.id);if(!a)return;tr.querySelector('[data-k=cop]').textContent=money(c.cop(a));const rc=tr.querySelector('[data-k=real]'),rv=c.real(a);rc.textContent=pct(rv);rc.classList.toggle('neg',rv<0)});
+  document.querySelectorAll('#t-deu tr[data-id]').forEach(tr=>{const d=st.deudas.find(x=>x.id===tr.dataset.id);if(!d)return;const m=meses(d);const el=tr.querySelector('[data-k=meses]');el.textContent=isFinite(m)?Math.ceil(m)+' meses':'La cuota no alcanza';el.classList.toggle('neg',!isFinite(m))});
+  $('#resumen').innerHTML=`<div><dt>Activos</dt><dd>${esc(money(c.act))}</dd></div><div><dt>Deudas</dt><dd>${esc(money(c.deu))}</dd></div><div class="lead"><dt>Patrimonio neto</dt><dd>${esc(money(c.pn))}</dd></div><div><dt>Rentabilidad real ponderada</dt><dd>${esc(pct(c.pond))}</dd></div>`;
+  const g={};for(const a of st.activos)g[a.tipo]=(g[a.tipo]||0)+c.cop(a);
+  const mix=Object.entries(g).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
+  $('#mezcla').innerHTML=mix.length?'<h3>En qué está tu dinero</h3>'+mix.map(([t,v])=>`<div><span>${esc(t)}</span><span class="bar"><i style="width:${(v/c.act*100).toFixed(2)}%"></i></span><b>${esc(pct(v/c.act,0))}</b></div>`).join(''):'';
+  const malos=st.activos.filter(a=>c.cop(a)>0&&c.real(a)<0);
+  const al=$('#alerta');al.hidden=!malos.length;al.textContent=malos.length?(malos.length===1?'«'+(malos[0].nombre||'Un activo')+'» pierde valor real: rinde menos que la inflación.':malos.length+' activos pierden valor real: rinden menos que la inflación.'):'';
+  $('#t-yr').innerHTML=c.rows.map(x=>`<tr><td>${x.anio}</td><td>${esc(money(x.ap))}</td><td>${esc(money(x.acum))}</td><td>${esc(money(x.p))}</td><td>${esc(money(x.b))}</td><td>${esc(money(x.o))}</td><td>${esc(money(x.rend))}</td></tr>`).join('');
+  hist();verdicto();
+  $('#demo').hidden=!st.ejemplo;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h===st.horizonte)));
+  $('#json').value=JSON.stringify(st,null,1);
+}
+
+const fMes=new Intl.DateTimeFormat('es-CO',{month:'short',year:'numeric'});
+function hist(){
+  const h=[...st.historial].sort((a,b)=>a.mes<b.mes?-1:1),mx=Math.max(1,...h.map(x=>Math.abs(x.pn)));
+  $('#hist').innerHTML=h.length?h.map((x,i)=>{const [y,m]=x.mes.split('-').map(Number),d=i?x.pn-h[i-1].pn:null;return `<div><span>${esc(fMes.format(new Date(y,m-1,1)))}</span><span class="bar"><i style="width:${Math.max(0,x.pn/mx*100).toFixed(2)}%"></i></span><span class="c">${esc(money(x.pn))}</span><span class="c d${d<0?' neg':''}">${d==null?'':(d>=0?'+':'')+esc(mc(d))}</span><button class="del" data-mes="${esc(x.mes)}" aria-label="Eliminar registro">✕</button></div>`}).join(''):'<p class="mut" style="margin:0">Todavía no hay registros. El primero marca tu punto de partida.</p>';
+}
+
+let ref=null,saving=false,again=false,timer=null,soloLectura=false;
+function save(){if(soloLectura)return;clearTimeout(timer);setEstado('Guardando…');timer=setTimeout(flush,700)}
+async function flush(){
+  if(!ref){try{localStorage.setItem('labfin',JSON.stringify(st));setEstado('Guardado en este navegador')}catch(e){setEstado('No se pudo guardar')}return}
+  if(saving){again=true;return}
+  saving=true;
+  try{await ref.set(JSON.parse(JSON.stringify(st)));setEstado('Guardado')}
+  catch(e){if(e&&e.code==='invalid_argument'){soloLectura=true;setEstado('Solo lectura: tus cambios no se guardan')}else{setEstado('No se pudo guardar; reintentando');setTimeout(flush,1500+Math.random()*1000)}}
+  saving=false;if(again){again=false;flush()}
+}
+function change(){refresh();save()}
+
+function ctls(){
+  $('#ctls').innerHTML=CTLS.map(o=>`<div class="ctl"><label for="n-${o.k}">${esc(o.l)} <span id="v-${o.k}"></span></label><div class="row"><input type="range" id="r-${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" aria-label="${esc(o.l)}"><input type="number" id="n-${o.k}" inputmode="decimal" step="${o.step}" min="0"></div><p>${esc(o.h)}</p></div>`).join('');
+  for(const o of CTLS){
+    const r=$('#r-'+o.k),n=$('#n-'+o.k);
+    const put=src=>{const v=num(src.value);st.s[o.k]=o.t==='pct'?v/100:v;(src===r?n:r).value=src.value;if(o.k in st.auto){st.auto[o.k]=false;syncAuto()}lab(o);change()};
+    r.addEventListener('input',()=>put(r));n.addEventListener('input',()=>put(n));
+  }
+}
+function lab(o){const v=st.s[o.k];$('#v-'+o.k).textContent=(o.t==='pct'?pct(v,o.step<.5?2:1):money(v))+(st.auto[o.k]&&mkt?' · automático':'')}
+function syncCtls(){for(const o of CTLS){const v=o.t==='pct'?+(st.s[o.k]*100).toFixed(3):st.s[o.k];$('#r-'+o.k).value=v;$('#n-'+o.k).value=v;lab(o)}}
+function all(){applyMkt();syncAuto();syncCtls();tablaAct();tablaCmp();refresh();renderMkt()}
+
+function edit(list,e){
+  const tr=e.target.closest('tr[data-id]'),f=e.target.dataset.f;if(!tr||!f)return;
+  const it=st[list].find(x=>x.id===tr.dataset.id);if(!it)return;
+  it[f]=f==='nombre'||f==='tipo'||f==='moneda'?e.target.value:num(e.target.value)/(e.target.dataset.p?100:1);
+  change();
+}
+for(const [id,list] of [['#t-act','activos'],['#t-deu','deudas']]){
+  const tb=$(id);
+  tb.addEventListener('input',e=>edit(list,e));
+  tb.addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const tr=e.target.closest('tr[data-id]');st[list]=st[list].filter(x=>x.id!==tr.dataset.id);tablaAct();change()});
+}
+$('#t-cmp').addEventListener('input',e=>{const g=e.target.dataset.g,tr=e.target.closest('tr[data-k]');if(!g||!tr)return;st.comp[g][tr.dataset.k]=num(e.target.value)/100;if(g==='tasa'&&tr.dataset.k in MK&&st.auto.tasas){st.auto.tasas=false;syncAuto()}change()});
+for(const k of ['trm','inflacion','tasas'])$('#a-'+k).addEventListener('change',e=>{st.auto[k]=e.target.checked;applyMkt();syncCtls();tablaCmp();change()});
+for(const [id,k,p] of [['#c-monto','monto',0],['#c-anios','anios',0],['#c-deval','deval',1],['#c-div','div',1]])$(id).addEventListener('input',e=>{st.comp[k]=num(e.target.value)/(p?100:1);change()});
+$('#add-act').addEventListener('click',()=>{st.activos.push({id:uid(),nombre:'',tipo:'Ahorro',moneda:'COP',saldo:0,nominal:0,comision:0});tablaAct();change();const ins=document.querySelectorAll('#t-act input[data-f=nombre]');ins[ins.length-1]?.focus()});
+$('#add-deu').addEventListener('click',()=>{st.deudas.push({id:uid(),nombre:'',saldo:0,cuota:0,tea:0});tablaAct();change();const ins=document.querySelectorAll('#t-deu input[data-f=nombre]');ins[ins.length-1]?.focus()});
+$('#registrar').addEventListener('click',()=>{const d=new Date(),mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),pn=calc().pn;st.historial=st.historial.filter(h=>h.mes!==mes).concat([{mes,pn}]);change()});
+$('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-mes]');if(!b)return;st.historial=st.historial.filter(h=>h.mes!==b.dataset.mes);change()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.horizonte=+b.dataset.h;change()}));
+$('#vaciar').addEventListener('click',()=>{st.activos=[];st.deudas=[];st.ejemplo=false;tablaAct();change()});
+$('#ocultar').addEventListener('click',()=>{st.ejemplo=false;change()});
+$('#ejemplo').addEventListener('click',()=>{const h=st.historial;st=EJEMPLO();st.historial=h;all();save();$('#msg').textContent='Ejemplo restaurado. Tu historial se conservó.'});
+$('#copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#json').value);$('#msg').textContent='Copiado.'}catch(e){$('#json').select();$('#msg').textContent='Selecciona el texto y cópialo a mano.'}});
+$('#importar').addEventListener('click',()=>{try{const d=JSON.parse($('#json').value);if(!d||typeof d!=='object'||!d.s)throw 0;st=norm(d);all();save();$('#msg').textContent='Datos importados.'}catch(e){$('#msg').textContent='Ese texto no tiene el formato correcto.'}});
+
+const ro=new ResizeObserver(()=>draw(last));ro.observe($('#graf'));
+ctls();all();
+
+(async()=>{
+  try{const raw=localStorage.getItem('labfin');if(raw){st=norm(JSON.parse(raw));all()}setEstado(raw?'Guardado en este navegador':'Aún sin cambios guardados')}
+  catch(e){setEstado('Este navegador no permite guardar: exporta una copia antes de salir')}
+  try{const r=await fetch('data/mercado.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();mkt=d&&typeof d==='object'?d:null}
+  catch(e){mkt=null}
+  applyMkt();syncCtls();tablaCmp();refresh();renderMkt();
+})();
+}
+</script>
+</body>
+</html>

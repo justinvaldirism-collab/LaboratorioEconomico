@@ -1,0 +1,36 @@
+name: Actualizar datos de mercado
+
+on:
+  schedule:
+    # Todos los días a las 6:15 a. m. hora de Bogotá (11:15 UTC)
+    - cron: '15 11 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  trm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Consultar la TRM oficial
+        run: node scripts/actualizar-trm.mjs
+      - name: Guardar si cambió
+        run: |
+          if git diff --quiet data/mercado.json; then
+            echo "Nada que guardar"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add data/mercado.json
+            git commit -m "Datos: TRM $(node -p "require('./data/mercado.json').trm.valor")"
+            git push
+          fi
