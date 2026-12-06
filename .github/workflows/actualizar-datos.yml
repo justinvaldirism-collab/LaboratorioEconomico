@@ -5,6 +5,12 @@ on:
     # Todos los días a las 6:15 a. m. hora de Bogotá (11:15 UTC)
     - cron: '15 11 * * *'
   workflow_dispatch: {}
+  # También corre cuando cambia el código del robot (así se puede probar sin el botón)
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/actualizar-datos.yml'
+      - 'scripts/**'
 
 permissions:
   contents: write
