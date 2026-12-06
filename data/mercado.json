@@ -1,10 +1,68 @@
 {
   "actualizado": "2026-12-05T10:18:00-05:00",
-  "trm": {"valor": 3523.12, "fecha": "2026-12-05", "hasta": "2026-12-07", "fuente": "Superintendencia Financiera (datos.gov.co)"},
-  "ipc": {"anual": 0.063, "mes": "2026-10", "fuente": "DANE"},
-  "banrep": {"tasa": 0.1225, "fecha": "2026-10-30", "fuente": "Banco de la República"},
-  "cdt360": {"tasa": 0.1304, "fecha": "2026-11-26", "fuente": "Superfinanciera: piso del rango de las mejores tasas a 360 días (13,04%–13,49%)"},
-  "altoRend": {"tasa": 0.11, "fecha": "2026-10-20", "fuente": "Pibank, cuenta de ahorros (Forbes Colombia)"},
-  "fic": {"tasa": 0.0875, "fecha": "2026-08-30", "fuente": "Fiducuenta Bancolombia, 365 días"},
-  "ahorroTrad": {"tasa": 0.0007, "fecha": "2026-09-29", "fuente": "Bancolombia (La República)"}
+  "trm": {
+    "valor": 3523.12,
+    "fecha": "2026-12-05",
+    "hasta": "2026-12-07",
+    "fuente": "Superintendencia Financiera (datos.gov.co)"
+  },
+  "ipc": {
+    "anual": 0.063,
+    "mes": "2026-10",
+    "fuente": "DANE"
+  },
+  "banrep": {
+    "tasa": 0.1225,
+    "fecha": "2026-10-30",
+    "fuente": "Banco de la República"
+  },
+  "cdt360": {
+    "tasa": 0.1304,
+    "fecha": "2026-11-26",
+    "fuente": "Superfinanciera: piso del rango de las mejores tasas a 360 días (13,04%–13,49%)"
+  },
+  "altoRend": {
+    "tasa": 0.11,
+    "fecha": "2026-10-20",
+    "fuente": "Pibank, cuenta de ahorros (Forbes Colombia)"
+  },
+  "fic": {
+    "tasa": 0.0875,
+    "fecha": "2026-08-30",
+    "fuente": "Fiducuenta Bancolombia, 365 días"
+  },
+  "ahorroTrad": {
+    "tasa": 0.0007,
+    "fecha": "2026-09-29",
+    "fuente": "Bancolombia (La República)"
+  },
+  "senales": {
+    "trm": {
+      "actual": 3523.12,
+      "fecha": "2026-12-05",
+      "prom200": 3434.74,
+      "dif200": 0.0257,
+      "vol30": 0.1791,
+      "max52": 3874.71,
+      "caida": -0.0907,
+      "cambio30": 0.1069,
+      "cambio1a": -0.0824,
+      "datos": 400,
+      "fuente": "Superintendencia Financiera (datos.gov.co)"
+    },
+    "sp500": {
+      "actual": 7405.98,
+      "fecha": "2026-12-03",
+      "prom200": 7365.08,
+      "dif200": 0.0056,
+      "vol30": 0.2705,
+      "max52": 7818.93,
+      "caida": -0.0528,
+      "cambio30": -0.0215,
+      "cambio1a": 0.0844,
+      "datos": 400,
+      "fuente": "FRED, Reserva Federal de San Luis (serie SP500)"
+    },
+    "calculado": "2026-12-06T09:48:14-05:00"
+  }
 }
