@@ -12,7 +12,7 @@ Centro de mando financiero personal: patrimonio, deudas, simulador de independen
 
 - **Capa 1, tus prioridades:** reglas sobre tus propios datos (deudas caras, fondo de emergencia, dinero que pierde contra la inflación, concentración, exposición al dólar, tasa de ahorro).
 - **Capa 2, señales del mercado:** postura Favorable / Neutral / Precaución para renta fija, dólar y S&P 500, con los datos, el riesgo, qué cambiaría la señal y el nivel de confianza. Las calcula `scripts/senales.mjs` con la TRM oficial (datos.gov.co) y el S&P 500 de FRED.
-- **Capa 3, lectura semanal con IA:** próximamente.
+- **Capa 3, lectura semanal con IA:** cada lunes, una tarea programada de Claude escribe en `data/mercado.json` → `lectura` un análisis con escenario, postura por mercado, riesgos, qué vigilar, valoración del S&P 500 (P/E) y fuentes con fecha.
 
 ## Actualización automática
 

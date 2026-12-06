@@ -60,7 +60,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:b
 .seg button{min-height:36px;padding:0 12px;border-color:var(--rule);color:var(--ink);font-weight:500}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fig{position:relative;min-height:360px;flex:1}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .fig text{font:12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .fig text.k{fill:var(--ink);font-weight:600}
 .note{font-size:13px;margin:0}
@@ -77,9 +77,9 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:b
 <main>
 <section class="band" style="padding-top:8px"><div class="wrap hero">
   <div class="chartbox">
-    <div class="seg" role="group" aria-label="Horizonte de la proyección"><span class="mut">Horizonte</span><button data-h="10">10 años</button><button data-h="20">20</button><button data-h="30">30</button><button data-h="40">40</button></div>
+    <div class="seg" role="group" aria-label="Horizonte de la proyección"><span class="mut">Horizonte</span><button data-h="10">10 años</button><button data-h="20">20</button><button data-h="30">30</button><button data-h="40">40</button><span style="flex:1"></span><button id="zoom-in" aria-label="Acercar">+</button><button id="zoom-out" aria-label="Alejar">−</button><button id="zoom-reset" hidden>Ver todo</button></div>
     <div class="fig"><svg id="graf" role="img" aria-label="Patrimonio proyectado en tres escenarios frente a la meta"></svg></div>
-    <p class="note mut">Línea gruesa: escenario base. Finas: pesimista y optimista. Línea horizontal: tu meta.</p>
+    <p class="note mut">Verde: escenario base. Gris: optimista. Naranja: pesimista. Línea punteada: tu meta. Toca la gráfica para ver los valores de un año; arrastra para moverte; pellizca, usa la rueda del mouse o los botones + y − para acercar.</p>
   </div>
   <dl class="figs" id="cifras"></dl>
 </div></section>
@@ -101,6 +101,17 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:b
 .card dt{color:var(--mut)}.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .card .k{font-size:13px;color:var(--mut)}.card .k b{color:var(--ink);font-weight:600}
 .aviso{font-size:13px;color:var(--mut);margin:20px 0 0;max-width:80ch}
+.lect{margin-top:34px;border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,3vw,28px);background:var(--tint)}
+.lect h3{margin:0;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);line-height:1.15;text-wrap:balance}
+.lect .meta{font-size:13px;color:var(--mut);margin:0 0 8px}
+.lect p{margin:10px 0 0;max-width:75ch}
+.lect .mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 24px;margin-top:18px}
+.lect .mk div{border-top:2px solid var(--ink);padding-top:8px;font-size:14px}
+.lect .mk b{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;font-size:15px}
+.lect .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;margin-top:18px;font-size:14px}
+.lect h4{margin:0 0 4px;font-size:14px}.lect ul{margin:0;padding-left:18px}.lect li{margin:3px 0}
+.lect .src{font-size:13px;margin-top:16px}.lect .src a{color:var(--teal)}
+
 </style>
 <section class="band motor" id="motor"><div class="wrap">
   <h2 id="tit-motor">Lo que dice el motor</h2>
@@ -109,6 +120,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 8px;max-width:24ch;text-wrap:b
   <ol class="prio" id="prio"></ol>
   <h3 style="font-size:17px;margin:32px 0 0">Señales del mercado</h3>
   <div class="cards" id="senales"></div>
+  <div class="lect" id="lectura" hidden></div>
   <p class="aviso" id="aviso-motor">Las señales salen de reglas transparentes, no de predicciones: describen la situación de hoy y sus riesgos. Nadie puede prever el mercado con certeza. Esto no es asesoría financiera.</p>
 </div></section>
 
@@ -411,29 +423,69 @@ function top(c){
 }
 
 function nice(span){const p=10**Math.floor(Math.log10(span/4));return p*[1,2,2.5,5,10].find(m=>m*p*4>=span)}
+let vw=null,cross=null;
 function draw(c){
   const s=$('#graf'),W=s.clientWidth,H=s.clientHeight;if(!c||!W||!H)return;
-  const hz=st.horizonte,rows=c.rows.slice(0,hz+1),narrow=W<520;
-  const L=narrow?46:58,R=narrow?14:96,T=14,B=28;
+  const hz=st.horizonte,narrow=W<520;
+  if(!vw||vw.b>hz||vw.b-vw.a<1)vw={a:0,b:hz};
+  const a=vw.a,b=vw.b,zoom=b-a<hz-.01;
+  const rows=c.rows.filter(x=>x.t>=Math.floor(a)&&x.t<=Math.ceil(b)&&x.t<=hz);
+  const L=narrow?66:66,R=narrow?14:96,T=16,B=28,pw=W-L-R,ph=H-T-B;
   const metaOk=isFinite(c.meta)&&c.meta>0;
-  let maxY=Math.max(1,...rows.map(x=>x.o),metaOk?c.meta*1.08:0),minY=Math.min(0,...rows.map(x=>x.p));
+  const vis=rows.filter(x=>x.t>=a-.001&&x.t<=b+.001),vmax=Math.max(1,...vis.map(x=>x.o)),vmin=Math.min(...vis.map(x=>x.p));
+  const conMeta=metaOk&&c.meta<=vmax*1.3&&c.meta>=vmin*.7;
+  let maxY=Math.max(vmax,conMeta?c.meta*1.05:0),minY=zoom?Math.min(vmin,conMeta?c.meta*.95:Infinity):Math.min(0,vmin);
+  if(zoom){const pad=(maxY-minY)*.06||maxY*.05;maxY+=pad;minY=Math.max(minY<0?minY-pad:0,minY-pad)}
   const step=nice(maxY-minY);maxY=Math.ceil(maxY/step)*step;minY=Math.floor(minY/step)*step;
-  const X=t=>L+(W-L-R)*t/hz,Yv=v=>T+(H-T-B)*(1-(v-minY)/(maxY-minY||1));
+  const X=t=>L+pw*(t-a)/(b-a),Yv=v=>T+ph*(1-(v-minY)/(maxY-minY||1));
   const line=k=>rows.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Yv(x[k]).toFixed(1)).join('');
-  let g='';
-  for(let v=minY;v<=maxY+1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${v===0?'var(--ink)':'var(--rule)'}" stroke-width="1"/><text x="${L-8}" y="${Yv(v)+4}" text-anchor="end">${esc(mc(v))}</text>`;
-  const ev=hz<=10?(narrow?2:1):hz<=20?(narrow?5:2):(narrow?10:5);
-  for(let t=0;t<=hz;t+=ev)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${Y0+t}</text>`;
-  const y0=Yv(Math.max(0,minY));
-  g+=`<path d="${line('b')}L${X(hz)} ${y0}L${X(0)} ${y0}Z" fill="color-mix(in srgb,var(--teal) 14%,transparent)"/>`;
-  g+=`<path d="${line('p')}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/><path d="${line('o')}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/>`;
+  let g=`<clipPath id="cp"><rect x="${L}" y="${T-6}" width="${pw}" height="${ph+12}"/></clipPath>`;
+  for(let v=minY;v<=maxY+step*.01;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${Math.abs(v)<step*.01?'var(--ink)':'var(--rule)'}" stroke-width="1"/><text x="${L-8}" y="${Yv(v)+4}" text-anchor="end">${esc(mc(v))}</text>`;
+  const ev=[1,2,5,10,20].find(e=>e*pw/(b-a)>=46)||20;
+  for(let t=Math.ceil(a/ev)*ev;t<=b+.001;t+=ev)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${Y0+t}</text>`;
+  const y0=Yv(Math.max(0,minY)),f=rows[0],l=rows[rows.length-1];
+  g+=`<g clip-path="url(#cp)"><path d="${line('b')}L${X(l.t)} ${y0}L${X(f.t)} ${y0}Z" fill="color-mix(in srgb,var(--teal) 14%,transparent)"/>`;
+  g+=`<path d="${line('o')}" fill="none" stroke="var(--mut)" stroke-width="2" opacity=".75"/><path d="${line('p')}" fill="none" stroke="var(--warn)" stroke-width="2" opacity=".7"/>`;
   g+=`<path d="${line('b')}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>`;
-  if(metaOk&&c.meta<=maxY){const ym=Yv(c.meta);g+=`<line x1="${L}" x2="${W-R}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="k" x="${L+8}" y="${ym-8}">Meta ${esc(mc(c.meta))}</text>`}
-  if(c.hit!=null&&c.hit>0&&c.hit<=hz){const x=X(c.hit),y=Yv(rows[c.hit].b),right=x<W-R-110;g+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y0}" stroke="var(--teal)" stroke-width="1" opacity=".5"/><circle cx="${x}" cy="${y}" r="6" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="${right?x+10:x-10}" y="${y+20}" text-anchor="${right?'start':'end'}">Meta en ${Y0+c.hit}</text>`}
-  const end=rows[hz];g+=`<circle cx="${X(hz)}" cy="${Yv(end.b)}" r="4" fill="var(--teal)"/>`;
-  if(!narrow){let labs=[['Optimista',end.o],['Base',end.b],['Pesimista',end.p]].map(([n,v])=>({n,v,y:Yv(v)}));for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<30)labs[i].y=labs[i-1].y+30;
-    for(const a of labs)g+=`<text x="${W-R+8}" y="${a.y-2}"${a.n==='Base'?' class="k"':''}>${esc(a.n)}</text><text x="${W-R+8}" y="${a.y+13}">${esc(mc(a.v))}</text>`}
+  if(conMeta){const ym=Yv(c.meta);g+=`<line x1="${L}" x2="${W-R}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`}
+  if(c.hit!=null&&c.hit>0&&c.hit>=a&&c.hit<=b){const x=X(c.hit),y=Yv(c.rows[c.hit].b);g+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y0}" stroke="var(--teal)" stroke-width="1" opacity=".5"/><circle cx="${x}" cy="${y}" r="6" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/>`}
+  g+='</g>';
+  if(conMeta){const ym=Yv(c.meta);g+=`<text class="k" x="${L+8}" y="${ym-8}">Meta ${esc(mc(c.meta))}</text>`}
+  else if(metaOk&&c.meta>maxY)g+=`<text class="k" x="${L+8}" y="${T+12}">Meta ${esc(mc(c.meta))} ↑ fuera de vista</text>`;
+  if(c.hit!=null&&c.hit>0&&c.hit>=a&&c.hit<=b&&cross==null){const x=X(c.hit),y=Yv(c.rows[c.hit].b),right=x<W-R-110;g+=`<text class="k" x="${right?x+10:x-10}" y="${y+20}" text-anchor="${right?'start':'end'}">Meta en ${Y0+c.hit}</text>`}
+  const end=c.rows[Math.min(hz,Math.floor(b))];
+  if(!narrow&&end){let labs=[['Optimista',end.o],['Base',end.b],['Pesimista',end.p]].map(([n,v])=>({n,v,y:Math.min(H-B,Math.max(T+10,Yv(v)))}));for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<30)labs[i].y=labs[i-1].y+30;
+    for(const q of labs)g+=`<text x="${W-R+8}" y="${q.y-2}"${q.n==='Base'?' class="k"':''}>${esc(q.n)}</text><text x="${W-R+8}" y="${q.y+13}">${esc(mc(q.v))}</text>`}
+  if(cross!=null&&cross>=Math.ceil(a)&&cross<=Math.floor(b)){
+    const r=c.rows[cross],x=X(cross),bw=narrow?150:170,right=x+12+bw<W-4,bx=right?x+12:x-12-bw,by=T+4;
+    g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" stroke="var(--ink)" stroke-width="1"/>`;
+    for(const [k,col] of [['o','var(--mut)'],['b','var(--teal)'],['p','var(--warn)']])g+=`<circle cx="${x}" cy="${Yv(r[k])}" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
+    g+=`<rect x="${bx}" y="${by}" width="${bw}" height="86" rx="6" fill="var(--bg)" stroke="var(--rule)"/><text class="k" x="${bx+10}" y="${by+20}" style="stroke:none">${r.anio} · año ${r.t}</text>`;
+    [['Optimista',r.o],['Base',r.b],['Pesimista',r.p]].forEach(([n,v],k)=>{g+=`<text x="${bx+10}" y="${by+40+k*17}" style="stroke:none">${n}</text><text x="${bx+bw-10}" y="${by+40+k*17}" text-anchor="end" style="stroke:none" class="k">${esc(mc(v))}</text>`});
+  }
   s.innerHTML=g;
+  $('#zoom-reset').hidden=!zoom;
+}
+function zoomAt(t,f){const hz=st.horizonte,a=vw?vw.a:0,b=vw?vw.b:hz,sp=Math.min(hz,Math.max(2,(b-a)*f));let na=t-(t-a)*sp/(b-a);na=Math.max(0,Math.min(hz-sp,na));vw={a:na,b:na+sp};draw(last)}
+function tDeX(clientX){const s=$('#graf'),r=s.getBoundingClientRect(),W=r.width,L=66,R=W<520?14:96,a=vw?vw.a:0,b=vw?vw.b:st.horizonte;return a+(b-a)*Math.max(0,Math.min(1,(clientX-r.left-L)/(W-L-R)))}
+{
+  const s=$('#graf'),pts=new Map();let moved=false,lastD=0,startX=0;
+  s.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e.clientX+','+e.clientY);try{s.setPointerCapture(e.pointerId)}catch(_){}moved=false;startX=e.clientX;if(pts.size===2){const p=[...pts.values()].map(v=>v.split(',').map(Number));lastD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
+  s.addEventListener('pointermove',e=>{
+    if(pts.has(e.pointerId)){
+      const [px]=pts.get(e.pointerId).split(',').map(Number);pts.set(e.pointerId,e.clientX+','+e.clientY);
+      if(pts.size===2){const p=[...pts.values()].map(v=>v.split(',').map(Number)),d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(lastD>0&&d>0)zoomAt(tDeX((p[0][0]+p[1][0])/2),lastD/d);lastD=d;moved=true;return}
+      if(Math.abs(e.clientX-startX)>6){moved=true;const r=s.getBoundingClientRect(),W=r.width,pw=W-(W<520?80:162),a=vw?vw.a:0,b=vw?vw.b:st.horizonte,dt=-(e.clientX-px)*(b-a)/pw,hz=st.horizonte;const na=Math.max(0,Math.min(hz-(b-a),a+dt));vw={a:na,b:na+(b-a)};cross=null;draw(last)}
+    }else if(e.pointerType==='mouse'){const t=Math.round(tDeX(e.clientX));if(t!==cross){cross=t;draw(last)}}
+  });
+  const fin=e=>{if(pts.has(e.pointerId)&&!moved&&pts.size===1&&e.type==='pointerup'){const t=Math.round(tDeX(e.clientX));cross=(cross===t&&e.pointerType!=='mouse')?null:t;draw(last)}pts.delete(e.pointerId);if(pts.size<2)lastD=0};
+  s.addEventListener('pointerup',fin);s.addEventListener('pointercancel',fin);
+  s.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pts.size){cross=null;draw(last)}});
+  s.addEventListener('wheel',e=>{e.preventDefault();zoomAt(tDeX(e.clientX),e.deltaY>0?1.25:.8)},{passive:false});
+  s.addEventListener('dblclick',()=>{vw=null;cross=null;draw(last)});
+  $('#zoom-in').addEventListener('click',()=>{const a=vw?vw.a:0,b=vw?vw.b:st.horizonte;zoomAt(cross??(a+b)/2,.6)});
+  $('#zoom-out').addEventListener('click',()=>{const a=vw?vw.a:0,b=vw?vw.b:st.horizonte;zoomAt((a+b)/2,1/.6)});
+  $('#zoom-reset').addEventListener('click',()=>{vw=null;cross=null;draw(last)});
 }
 
 function tablaAct(){
@@ -456,7 +508,7 @@ function refresh(){
   $('#t-yr').innerHTML=c.rows.map(x=>`<tr><td>${x.anio}</td><td>${esc(money(x.ap))}</td><td>${esc(money(x.acum))}</td><td>${esc(money(x.p))}</td><td>${esc(money(x.b))}</td><td>${esc(money(x.o))}</td><td>${esc(money(x.rend))}</td></tr>`).join('');
   hist();verdicto();renderMotor(c);
   $('#demo').hidden=!st.ejemplo;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h===st.horizonte)));
+  document.querySelectorAll('.seg button[data-h]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h===st.horizonte)));
   $('#json').value=JSON.stringify(st,null,1);
 }
 
@@ -511,18 +563,32 @@ function motorMercado(){
     else if(sp.caida<=-.15){p='fav';d=`Precio con descuento (${pct(-sp.caida)} bajo su máximo) y tu horizonte es largo. A largo plazo, comprar en caídas ha funcionado históricamente, aunque puede seguir cayendo antes de recuperarse.`}
     else{p='neu';d=`Tendencia alcista y cerca de máximos (${pct(-sp.caida)} bajo su máximo de 52 semanas). Bueno para aportes periódicos. Meter todo de una vez cerca de máximos aumenta el riesgo de entrar justo antes de una corrección.`}
     C.push({t:'S&P 500',p,d,
-      datos:[['Cierre',sp.actual.toLocaleString('es-CO')],['Promedio 200 días',sp.prom200.toLocaleString('es-CO')+' ('+(sp.dif200>=0?'+':'')+pct(sp.dif200)+')'],['Bajo su máximo 52 semanas',pct(-sp.caida)],['Rentabilidad 1 año (USD)',(sp.cambio1a>=0?'+':'')+pct(sp.cambio1a)],['Volatilidad anual (30 días)',pct(sp.vol30)]],
+      datos:[['Cierre',sp.actual.toLocaleString('es-CO')],['Promedio 200 días',sp.prom200.toLocaleString('es-CO')+' ('+(sp.dif200>=0?'+':'')+pct(sp.dif200)+')'],['Bajo su máximo 52 semanas',pct(-sp.caida)],['Rentabilidad 1 año (USD)',(sp.cambio1a>=0?'+':'')+pct(sp.cambio1a)],['Volatilidad anual (30 días)',pct(sp.vol30)]].concat(mkt.lectura&&mkt.lectura.valoracion&&mkt.lectura.valoracion.pe_forward?[['P/E a 12 meses ('+(mkt.lectura.valoracion.fuente||'')+')',String(mkt.lectura.valoracion.pe_forward).replace('.',',')+' · prom. 10 años '+String(mkt.lectura.valoracion.prom10||'—').replace('.',',')]]:[]),
       r:'Alto: ha tenido caídas de 20% a 35% varias veces (2020, 2022). En pesos, se suma el riesgo cambiario.',
       cam:p==='neu'?`Pasaría a precaución si cae bajo su promedio de 200 días (cerca de ${Math.round(sp.prom200).toLocaleString('es-CO')}).`:p==='pre'&&H>=5?'Volvería a neutral si recupera su promedio de 200 días.':'Cambia con tu horizonte y con la tendencia del índice.',
-      conf:'Media para 5 años o más; baja para el corto plazo. Aún no incluye la valoración (P/E): llegará con la lectura semanal.',f:sp.fecha});
+      conf:'Media para 5 años o más; baja para el corto plazo. La valoración (P/E) viene de la lectura semanal.',f:sp.fecha});
   }else C.push({t:'S&P 500',p:'sd',d:'Aún sin datos: el robot los calcula en su próxima ejecución diaria.',datos:[]});
   return C;
 }
 const POST={fav:'Favorable',neu:'Neutral',pre:'Precaución',sd:'Sin datos'};
+function renderLectura(){
+  const el=$('#lectura'),L=mkt&&mkt.lectura;
+  if(!L||!L.titulo){el.hidden=true;return}
+  el.hidden=false;
+  const url=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+  const lst=a=>Array.isArray(a)?a.map(x=>`<li>${esc(x)}</li>`).join(''):'';
+  el.innerHTML=`<p class="meta">Lectura semanal · ${esc(fechaTxt(L.fecha))}${L.periodo?' · '+esc(L.periodo):''}</p><h3>${esc(L.titulo)}</h3><p>${esc(L.resumen)}</p>`+
+    (Array.isArray(L.mercados)?`<div class="mk">${L.mercados.map(m=>`<div><b>${esc(m.mercado)} <span class="pill ${['fav','neu','pre'].includes(m.postura)?m.postura:'sd'}">${POST[m.postura]||'—'}</span></b>${esc(m.texto)}</div>`).join('')}</div>`:'')+
+    `<div class="cols"><div><h4>Riesgos</h4><ul>${lst(L.riesgos)}</ul></div><div><h4>Qué vigilar</h4><ul>${lst(L.vigilar)}</ul></div></div>`+
+    (L.confianza?`<p class="k" style="font-size:14px"><b>Confianza:</b> ${esc(L.confianza)}</p>`:'')+
+    (Array.isArray(L.fuentes)&&L.fuentes.length?`<div class="src"><b>Fuentes:</b> ${L.fuentes.filter(f=>url(f.url)).map(f=>`<a href="${esc(url(f.url))}">${esc(f.titulo)}</a>`).join(' · ')}</div>`:'')+
+    `<p class="aviso" style="margin-top:12px">${esc(L.autor||'Lectura generada con IA. Puede contener errores.')}</p>`;
+}
 function renderMotor(c){
   const P=motorPersonal(c),top=P.find(x=>x.n==='alta')||P.find(x=>x.n==='media');
   $('#tit-motor').textContent=top?'Tu prioridad hoy: '+top.t.charAt(0).toLowerCase()+top.t.slice(1):'Tus finanzas están en orden: el siguiente paso es invertir';
   $('#prio').innerHTML=P.map(x=>`<li class="${x.n}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('');
+  renderLectura();
   $('#senales').innerHTML=motorMercado().map(k=>`<div class="card"><h3>${esc(k.t)} <span class="pill ${k.p}">${POST[k.p]}</span></h3><p>${esc(k.d)}</p>${k.datos.length?`<dl>${k.datos.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}${k.r?`<div class="k"><b>Riesgo:</b> ${esc(k.r)}</div><div class="k"><b>Qué cambiaría la señal:</b> ${esc(k.cam)}</div><div class="k"><b>Confianza:</b> ${esc(k.conf)}</div>`:''}${k.f?`<div class="k">Dato del ${esc(fechaTxt(k.f))}</div>`:''}</div>`).join('');
 }
 const fMes=new Intl.DateTimeFormat('es-CO',{month:'short',year:'numeric'});
@@ -573,7 +639,7 @@ $('#add-act').addEventListener('click',()=>{st.activos.push({id:uid(),nombre:'',
 $('#add-deu').addEventListener('click',()=>{st.deudas.push({id:uid(),nombre:'',saldo:0,cuota:0,tea:0});tablaAct();change();const ins=document.querySelectorAll('#t-deu input[data-f=nombre]');ins[ins.length-1]?.focus()});
 $('#registrar').addEventListener('click',()=>{const d=new Date(),mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),pn=calc().pn;st.historial=st.historial.filter(h=>h.mes!==mes).concat([{mes,pn}]);change()});
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-mes]');if(!b)return;st.historial=st.historial.filter(h=>h.mes!==b.dataset.mes);change()});
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.horizonte=+b.dataset.h;change()}));
+document.querySelectorAll('.seg button[data-h]').forEach(b=>b.addEventListener('click',()=>{st.horizonte=+b.dataset.h;vw=null;cross=null;change()}));
 $('#vaciar').addEventListener('click',()=>{st.activos=[];st.deudas=[];st.ejemplo=false;tablaAct();change()});
 $('#ocultar').addEventListener('click',()=>{st.ejemplo=false;change()});
 $('#ejemplo').addEventListener('click',()=>{const h=st.historial;st=EJEMPLO();st.historial=h;all();save();$('#msg').textContent='Ejemplo restaurado. Tu historial se conservó.'});

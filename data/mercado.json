@@ -64,5 +64,82 @@
       "fuente": "FRED, Reserva Federal de San Luis (serie SP500)"
     },
     "calculado": "2026-12-06T09:48:14-05:00"
+  },
+  "lectura": {
+    "fecha": "2026-12-06",
+    "periodo": "Semana del 7 al 11 de diciembre de 2026",
+    "titulo": "Noviembre golpeó al peso; la renta fija sigue siendo la opción más sólida",
+    "resumen": "El peso tuvo su peor mes del año: perdió más de 8% en noviembre por un dólar global fuerte, la salida de inversionistas que aprovechaban las tasas altas de Colombia y dudas sobre las cuentas fiscales. Aun así, en lo corrido de 2026 sigue revaluado. Las tasas del Banco de la República siguen en 12,25% y el mercado no espera cambios en diciembre, así que los CDT conservan una rentabilidad real alta. El S&P 500 está más barato que hace un año frente a sus ganancias, pero la Reserva Federal está subiendo tasas, lo que pesa sobre las acciones.",
+    "mercados": [
+      {
+        "mercado": "Renta fija",
+        "postura": "fav",
+        "texto": "El Banco de la República mantuvo su tasa en 12,25% en noviembre, y el consenso de analistas espera que siga igual en la reunión del 18 de diciembre. La inflación esperada a 12 meses es 5,43%, por encima del rango meta de 2% a 4%, y el Banco proyecta que la inflación baje de 5% en 2027. Con tasas altas hoy y bajadas esperadas para 2027, asegurar CDT a 12 o 18 meses protege la rentabilidad frente a esas futuras bajadas."
+      },
+      {
+        "mercado": "Dólar",
+        "postura": "neu",
+        "texto": "El peso pasó de unos $3.166 a finales de octubre a cerca de $3.498 al cierre de noviembre, el peor desempeño entre las monedas del mundo ese mes. Las causas: dólar global fuerte, menor atractivo de invertir en Colombia por su diferencial de tasas e incertidumbre fiscal. Algunos analistas ubican la tasa de equilibrio cerca de $3.800, lo que deja espacio para más devaluación, pero la volatilidad es alta. Si necesitas dólares, comprarlos en partes reduce el riesgo de entrar en un mal momento."
+      },
+      {
+        "mercado": "S&P 500",
+        "postura": "neu",
+        "texto": "Según FactSet, su P/E a 12 meses llegó a 17,7 el 5 de noviembre, el más bajo en más de tres años y por debajo de sus promedios de 5 años (19,8) y 10 años (19,1), porque las ganancias crecieron más que el precio. Pero la Reserva Federal subió tasas en septiembre por primera vez en tres años y el mercado ve probable otra alza en diciembre, lo que presiona a las acciones y fortalece el dólar. El índice está apenas sobre su promedio de 200 días: valoración razonable, tendencia frágil."
+      }
+    ],
+    "valoracion": {
+      "pe_forward": 17.7,
+      "fecha": "2026-11-05",
+      "prom5": 19.8,
+      "prom10": 19.1,
+      "fuente": "FactSet"
+    },
+    "riesgos": [
+      "Más devaluación del peso si persisten las dudas fiscales o la Reserva Federal vuelve a subir tasas.",
+      "Una inflación de noviembre más alta de lo esperado retrasaría las bajadas de tasas en Colombia (bueno para los CDT nuevos, malo para el crédito).",
+      "Si el S&P 500 cae por debajo de su promedio de 200 días, la señal de tendencia pasaría a precaución."
+    ],
+    "vigilar": [
+      "Dato de inflación de noviembre del DANE (primera mitad de diciembre).",
+      "Decisión de la Reserva Federal en su reunión de diciembre.",
+      "Reunión del Banco de la República el 18 de diciembre.",
+      "TRM: si vuelve a superar los $3.600, el movimiento de noviembre se estaría reanudando."
+    ],
+    "confianza": "Media: los datos son oficiales y recientes, pero la dirección del dólar y de las acciones a corto plazo es muy incierta.",
+    "fuentes": [
+      {
+        "titulo": "Peso colombiano se desploma más del 8% en noviembre (Valora Analitik)",
+        "url": "https://www.valoraanalitik.com/?p=625910"
+      },
+      {
+        "titulo": "El peso es la segunda moneda más revaluada del año pese a noviembre (La República, 1 dic. 2026)",
+        "url": "https://www.larepublica.co/finanzas/el-peso-es-la-segunda-mas-revaluada-pese-a-caida-en-noviembre-4537462"
+      },
+      {
+        "titulo": "Peso pierde casi 10% mientras se desvanece el carry trade (La República, 27 nov. 2026)",
+        "url": "https://www.larepublica.co/finanzas/peso-colombiano-pierde-casi-10-en-noviembre-mientras-se-desvanece-atractivo-del-carry-trade-4535417"
+      },
+      {
+        "titulo": "Analistas ven el equilibrio del dólar cerca de $3.800 (Portafolio)",
+        "url": "https://www.portafolio.co/economia/finanzas/pese-a-los-incrementos-dolar-hasta-casi-3-600-su-precio-se-mantiene-por-debajo-de-comienzos-de-507031"
+      },
+      {
+        "titulo": "Expectativas: tasas en 12,25% en la reunión del 18 de diciembre (Valora Analitik)",
+        "url": "https://www.valoraanalitik.com/?p=623917"
+      },
+      {
+        "titulo": "Banco de la República espera inflación bajo 5% en 2027 (Portafolio)",
+        "url": "https://www.portafolio.co/economia/finanzas/banco-de-la-republica-espera-que-la-inflacion-baje-de-5-en-2027-y-alcance-su-meta-de-3-durante-el-ano-507433"
+      },
+      {
+        "titulo": "P/E a 12 meses del S&P 500, el más bajo en más de 3 años (FactSet, 9 nov. 2026)",
+        "url": "https://insight.factset.com/lowest-forward-12-month-p/e-ratio-for-the-sp-500-in-more-than-3-years"
+      },
+      {
+        "titulo": "La Reserva Federal subió tasas en septiembre; mercado ve otra alza en diciembre (Morningstar)",
+        "url": "https://www.morningstar.com/markets/what-expect-october-2026-fed-meeting"
+      }
+    ],
+    "autor": "Lectura generada con IA (Claude) a partir de las fuentes citadas. Puede contener errores: verifica antes de decidir."
   }
 }
