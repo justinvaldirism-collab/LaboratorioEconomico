@@ -66,78 +66,88 @@
     "calculado": "2026-12-06T09:48:14-05:00"
   },
   "lectura": {
-    "fecha": "2026-12-06",
+    "fecha": "2026-12-07",
     "periodo": "Semana del 7 al 11 de diciembre de 2026",
-    "titulo": "Noviembre golpeó al peso; la renta fija sigue siendo la opción más sólida",
-    "resumen": "El peso tuvo su peor mes del año: perdió más de 8% en noviembre por un dólar global fuerte, la salida de inversionistas que aprovechaban las tasas altas de Colombia y dudas sobre las cuentas fiscales. Aun así, en lo corrido de 2026 sigue revaluado. Las tasas del Banco de la República siguen en 12,25% y el mercado no espera cambios en diciembre, así que los CDT conservan una rentabilidad real alta. El S&P 500 está más barato que hace un año frente a sus ganancias, pero la Reserva Federal está subiendo tasas, lo que pesa sobre las acciones.",
+    "titulo": "La Fed subiría tasas el miércoles y el S&P 500 cae bajo su tendencia",
+    "resumen": "Semana cargada en EE. UU.: la Reserva Federal decide el miércoles 9 y el mercado da por hecha una subida de 0,25 puntos, a 4,00%–4,25%; el jueves 10 sale la inflación de noviembre. El S&P 500 cayó 1,5% el viernes y cerró en 7.297, por debajo de su promedio de 200 días. En Colombia, el dólar se calmó tras el golpe de noviembre (TRM de $3.523) y la Ley de Rescate pasó el primer debate. Los CDT siguen pagando cerca de 6% por encima de la inflación.",
     "mercados": [
       {
         "mercado": "Renta fija",
         "postura": "fav",
-        "texto": "El Banco de la República mantuvo su tasa en 12,25% en noviembre, y el consenso de analistas espera que siga igual en la reunión del 18 de diciembre. La inflación esperada a 12 meses es 5,43%, por encima del rango meta de 2% a 4%, y el Banco proyecta que la inflación baje de 5% en 2027. Con tasas altas hoy y bajadas esperadas para 2027, asegurar CDT a 12 o 18 meses protege la rentabilidad frente a esas futuras bajadas."
+        "texto": "Los mejores CDT a 360 días pagan desde 13,04% y la inflación anual va en 6,3% (octubre): una rentabilidad real cercana a 6%, muy por encima del umbral de 1%. Los analistas esperan que el Banco de la República mantenga su tasa en 12,25% el 18 de diciembre, aunque prevén que la inflación cierre el año alrededor de 6,8%. Ojo: la Ley de Rescate hundió el artículo que gravaba más los CDT, pero otro artículo podría quitar el mismo beneficio en las plenarias. Asegurar plazos de 12 a 18 meses fija las tasas actuales, a cambio de menos liquidez."
       },
       {
         "mercado": "Dólar",
         "postura": "neu",
-        "texto": "El peso pasó de unos $3.166 a finales de octubre a cerca de $3.498 al cierre de noviembre, el peor desempeño entre las monedas del mundo ese mes. Las causas: dólar global fuerte, menor atractivo de invertir en Colombia por su diferencial de tasas e incertidumbre fiscal. Algunos analistas ubican la tasa de equilibrio cerca de $3.800, lo que deja espacio para más devaluación, pero la volatilidad es alta. Si necesitas dólares, comprarlos en partes reduce el riesgo de entrar en un mal momento."
+        "texto": "La TRM está en $3.523, 2,6% sobre su promedio de 200 días (lejos del umbral de 5%), 10,7% más alta que hace un mes y 8,2% más baja que hace un año. La semana pasada se movió entre unos $3.430 y $3.560: subió $49 el viernes, pero terminó 3,1% por debajo del viernes anterior. Lo que la mueve: la Ley de Rescate (riesgo fiscal), la Fed y el petróleo, con el Brent cerca de US$97. La volatilidad (17,9% anual) es alta, así que si necesitas dólares, comprarlos en partes reduce el riesgo de entrar en un mal día."
       },
       {
         "mercado": "S&P 500",
-        "postura": "neu",
-        "texto": "Según FactSet, su P/E a 12 meses llegó a 17,7 el 5 de noviembre, el más bajo en más de tres años y por debajo de sus promedios de 5 años (19,8) y 10 años (19,1), porque las ganancias crecieron más que el precio. Pero la Reserva Federal subió tasas en septiembre por primera vez en tres años y el mercado ve probable otra alza en diciembre, lo que presiona a las acciones y fortalece el dólar. El índice está apenas sobre su promedio de 200 días: valoración razonable, tendencia frágil."
+        "postura": "pre",
+        "texto": "El motor del sitio, con datos al 3 de diciembre, lo ubicaba 0,6% sobre su promedio de 200 días (7.365); el viernes 4 cerró en 7.297, ya por debajo, y 5,3% bajo su máximo de 52 semanas. Por eso la postura pasa a precaución. A favor: según FactSet, el P/E a 12 meses es 17,1, bajo sus promedios de 5 años (19,8) y 10 años (19,1), y se espera que las ganancias del cuarto trimestre crezcan 28,9%. En contra: la Fed sube tasas, hay dudas sobre las acciones de inteligencia artificial y una volatilidad de 27%."
       }
     ],
     "valoracion": {
-      "pe_forward": 17.7,
-      "fecha": "2026-11-05",
+      "pe_forward": 17.1,
+      "fecha": "2026-11-20",
       "prom5": 19.8,
       "prom10": 19.1,
       "fuente": "FactSet"
     },
     "riesgos": [
-      "Más devaluación del peso si persisten las dudas fiscales o la Reserva Federal vuelve a subir tasas.",
-      "Una inflación de noviembre más alta de lo esperado retrasaría las bajadas de tasas en Colombia (bueno para los CDT nuevos, malo para el crédito).",
-      "Si el S&P 500 cae por debajo de su promedio de 200 días, la señal de tendencia pasaría a precaución."
+      "Una Fed más dura de lo esperado (subida de 0,50 o más alzas en 2027) presionaría a las acciones y fortalecería el dólar.",
+      "Si las plenarias mantienen la derogatoria del artículo 152, los rendimientos de los CDT pagarían más impuesto de renta.",
+      "Una Ley de Rescate debilitada en el Congreso podría devolver la TRM hacia $3.600, según Global66.",
+      "Una inflación de noviembre alta en Colombia (Corficolombiana espera 6,56%) alejaría las bajadas de tasas de 2027."
     ],
     "vigilar": [
-      "Dato de inflación de noviembre del DANE (primera mitad de diciembre).",
-      "Decisión de la Reserva Federal en su reunión de diciembre.",
-      "Reunión del Banco de la República el 18 de diciembre.",
-      "TRM: si vuelve a superar los $3.600, el movimiento de noviembre se estaría reanudando."
+      "Miércoles 9 de diciembre: decisión de la Reserva Federal, proyecciones de tasas y rueda de prensa de Kevin Warsh.",
+      "Jueves 10 de diciembre: inflación de noviembre en EE. UU. (se espera 3,7% anual); además, resultados de Broadcom, prueba para las acciones de inteligencia artificial.",
+      "Dato de inflación de noviembre del DANE (primera quincena de diciembre; Corficolombiana espera 6,56% anual).",
+      "Plenarias del Congreso sobre la Ley de Rescate, en especial el artículo 152 sobre los CDT.",
+      "Viernes 18 de diciembre: decisión de tasas del Banco de la República."
     ],
-    "confianza": "Media: los datos son oficiales y recientes, pero la dirección del dólar y de las acciones a corto plazo es muy incierta.",
+    "confianza": "Media: los datos de tasas, TRM y valoración son oficiales y recientes, pero el P/E de FactSet es del 20 de noviembre, no encontré la fecha exacta del IPC del DANE y la reacción a la Fed y a la Ley de Rescate es muy incierta.",
     "fuentes": [
       {
-        "titulo": "Peso colombiano se desploma más del 8% en noviembre (Valora Analitik)",
-        "url": "https://www.valoraanalitik.com/?p=625910"
+        "titulo": "Fed rate hike seen next week, with two on tap in 2027 (Reuters vía Kitco, 4 dic. 2026)",
+        "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/fed-rate-hike-seen-next-week-two-tap-2027"
       },
       {
-        "titulo": "El peso es la segunda moneda más revaluada del año pese a noviembre (La República, 1 dic. 2026)",
-        "url": "https://www.larepublica.co/finanzas/el-peso-es-la-segunda-mas-revaluada-pese-a-caida-en-noviembre-4537462"
+        "titulo": "Wall St Week Ahead: la Fed pone a prueba el rebote de las acciones (Reuters vía Kitco, 4 dic. 2026)",
+        "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/wall-st-week-ahead-fed-interest-rate-outlook-set-test-us-stock-markets"
       },
       {
-        "titulo": "Peso pierde casi 10% mientras se desvanece el carry trade (La República, 27 nov. 2026)",
-        "url": "https://www.larepublica.co/finanzas/peso-colombiano-pierde-casi-10-en-noviembre-mientras-se-desvanece-atractivo-del-carry-trade-4535417"
+        "titulo": "Week in Focus 7-11 de diciembre: FOMC e inflación de EE. UU. (Newsquawk, dic. 2026)",
+        "url": "https://www.newsquawk.com/headlines/week-in-focus-december-7-11th-2026---highlights-include-fomc-us-cpi-rba-rbnz-snb-boc-and-uk-gdp"
       },
       {
-        "titulo": "Analistas ven el equilibrio del dólar cerca de $3.800 (Portafolio)",
-        "url": "https://www.portafolio.co/economia/finanzas/pese-a-los-incrementos-dolar-hasta-casi-3-600-su-precio-se-mantiene-por-debajo-de-comienzos-de-507031"
+        "titulo": "How major US stock indexes fared Friday 12/4/2026 (AP vía La Nación, 4 dic. 2026)",
+        "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-1242026-nid04122026/"
       },
       {
-        "titulo": "Expectativas: tasas en 12,25% en la reunión del 18 de diciembre (Valora Analitik)",
+        "titulo": "Earnings Insight: P/E a 12 meses de 17,1 (FactSet, 20 nov. 2026)",
+        "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026.pdf"
+      },
+      {
+        "titulo": "Dólar en Colombia repuntó el viernes 4 de diciembre (Noticias RCN, 4 dic. 2026)",
+        "url": "https://www.noticiasrcn.com/economia/precio-dolar-en-colombia-hoy-4-de-diciembre-1088769"
+      },
+      {
+        "titulo": "Dólar abre la semana por debajo de $3.500: qué rumbo tomará en diciembre (Portafolio, 30 nov. 2026)",
+        "url": "https://www.portafolio.co/economia/finanzas/dolar-en-colombia-abre-la-semana-por-debajo-de-3-500-que-rumbo-tomara-su-precio-en-diciembre-507402"
+      },
+      {
+        "titulo": "Ahorros en CDT siguen en riesgo por una contradicción en la reforma (La República, 4 dic. 2026)",
+        "url": "https://www.larepublica.co/finanzas/ahorros-en-cdt-siguen-en-riesgo-por-una-contradiccion-en-la-reforma-tributaria-4540830"
+      },
+      {
+        "titulo": "Inflación de noviembre habría escalado a máximos de julio de 2024 (Valora Analitik, 2 dic. 2026)",
+        "url": "https://www.valoraanalitik.com/?p=625057"
+      },
+      {
+        "titulo": "Tasas se mantendrían en 12,25% en la reunión del 18 de diciembre (Valora Analitik, 19 nov. 2026)",
         "url": "https://www.valoraanalitik.com/?p=623917"
-      },
-      {
-        "titulo": "Banco de la República espera inflación bajo 5% en 2027 (Portafolio)",
-        "url": "https://www.portafolio.co/economia/finanzas/banco-de-la-republica-espera-que-la-inflacion-baje-de-5-en-2027-y-alcance-su-meta-de-3-durante-el-ano-507433"
-      },
-      {
-        "titulo": "P/E a 12 meses del S&P 500, el más bajo en más de 3 años (FactSet, 9 nov. 2026)",
-        "url": "https://insight.factset.com/lowest-forward-12-month-p/e-ratio-for-the-sp-500-in-more-than-3-years"
-      },
-      {
-        "titulo": "La Reserva Federal subió tasas en septiembre; mercado ve otra alza en diciembre (Morningstar)",
-        "url": "https://www.morningstar.com/markets/what-expect-october-2026-fed-meeting"
       }
     ],
     "autor": "Lectura generada con IA (Claude) a partir de las fuentes citadas. Puede contener errores: verifica antes de decidir."
