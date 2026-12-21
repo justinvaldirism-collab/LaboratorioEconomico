@@ -51,19 +51,19 @@
       "fuente": "Superintendencia Financiera (datos.gov.co)"
     },
     "sp500": {
-      "actual": 7066.17,
-      "fecha": "2026-12-11",
-      "prom200": 7374.05,
-      "dif200": -0.0418,
-      "vol30": 0.2825,
+      "actual": 7301.33,
+      "fecha": "2026-12-18",
+      "prom200": 7379.41,
+      "dif200": -0.0106,
+      "vol30": 0.2714,
       "max52": 7818.93,
-      "caida": -0.0963,
-      "cambio30": -0.0726,
-      "cambio1a": 0.0261,
+      "caida": -0.0662,
+      "cambio30": -0.003,
+      "cambio1a": 0.0863,
       "datos": 400,
       "fuente": "FRED, Reserva Federal de San Luis (serie SP500)"
     },
-    "calculado": "2026-12-19T10:56:29-05:00"
+    "calculado": "2026-12-21T15:16:32-05:00"
   },
   "lectura": {
     "fecha": "2026-12-07",
