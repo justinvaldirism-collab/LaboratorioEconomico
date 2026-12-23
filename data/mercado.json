@@ -1,9 +1,9 @@
 {
-  "actualizado": "2026-12-22T12:59:15-05:00",
+  "actualizado": "2026-12-23T12:55:03-05:00",
   "trm": {
-    "valor": 3405.82,
-    "fecha": "2026-12-22",
-    "hasta": "2026-12-22",
+    "valor": 3472.7,
+    "fecha": "2026-12-23",
+    "hasta": "2026-12-23",
     "fuente": "Superintendencia Financiera (datos.gov.co)"
   },
   "ipc": {
@@ -38,32 +38,32 @@
   },
   "senales": {
     "trm": {
-      "actual": 3405.82,
-      "fecha": "2026-12-22",
-      "prom200": 3425.91,
-      "dif200": -0.0059,
-      "vol30": 0.1879,
+      "actual": 3472.7,
+      "fecha": "2026-12-23",
+      "prom200": 3425.01,
+      "dif200": 0.0139,
+      "vol30": 0.1938,
       "max52": 3874.71,
-      "caida": -0.121,
-      "cambio30": 0.0237,
-      "cambio1a": -0.1058,
+      "caida": -0.1038,
+      "cambio30": 0.0169,
+      "cambio1a": -0.0871,
       "datos": 400,
       "fuente": "Superintendencia Financiera (datos.gov.co)"
     },
     "sp500": {
-      "actual": 7349.16,
-      "fecha": "2026-12-21",
-      "prom200": 7382.46,
-      "dif200": -0.0045,
-      "vol30": 0.2719,
+      "actual": 7318.07,
+      "fecha": "2026-12-22",
+      "prom200": 7385.07,
+      "dif200": -0.0091,
+      "vol30": 0.2629,
       "max52": 7818.93,
-      "caida": -0.0601,
-      "cambio30": 0.0242,
-      "cambio1a": 0.0848,
+      "caida": -0.0641,
+      "cambio30": 0.059,
+      "cambio1a": 0.0708,
       "datos": 400,
       "fuente": "FRED, Reserva Federal de San Luis (serie SP500)"
     },
-    "calculado": "2026-12-22T12:59:19-05:00"
+    "calculado": "2026-12-23T12:55:04-05:00"
   },
   "lectura": {
     "fecha": "2026-12-07",
